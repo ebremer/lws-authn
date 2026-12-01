@@ -52,7 +52,7 @@ incorporates by reference:
 | `client_id` | your own client identifier. When given, `aud` must list it and `azp` must equal it (steps 3–5). |
 | `audience` | an additional audience the credential must be restricted to, typically the authorization server. |
 
-> LWS core §4.1 says a client identifier **SHOULD** be a URI. `lws-authn` requires `azp` to be present
+> The LWS OAuth Profile, §4.1, says a client identifier **SHOULD** be a URI. `lws-authn` requires `azp` to be present
 > but does not require it to be a URI, so a conventional Keycloak client id verifies. Prefer a URI in
 > production — see [*Known divergences*](COMPLIANCE.md#known-divergences-and-deliberate-choices) in the
 > conformance statement.

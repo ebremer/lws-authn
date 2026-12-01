@@ -228,7 +228,7 @@ class SamlVerifierTest {
     }
 
     /**
-     * R-20. LWS core §4.1: the subject "MUST be a URI". A bare name, an email address or an opaque
+     * R-20. LWS OAuth Profile §4.1: the subject "MUST be a URI". A bare name, an email address or an opaque
      * handle names someone only to this IdP.
      */
     @Test
@@ -249,7 +249,7 @@ class SamlVerifierTest {
     }
 
     /**
-     * R-20. LWS core §4.1: the issuer "MUST be a URI"; SAML Profiles §4.1.4.2: its Format "MUST be
+     * R-20. LWS OAuth Profile §4.1: the issuer "MUST be a URI"; SAML Profiles §4.1.4.2: its Format "MUST be
      * omitted or have a value of urn:oasis:names:tc:SAML:2.0:nameid-format:entity".
      */
     @Test
@@ -730,7 +730,7 @@ class SamlVerifierTest {
 
     /**
      * P1-M1: "The SAML token MUST use the saml:Issuer element for the LWS issuer identifier", and
-     * LWS core section 4.1 makes the issuer REQUIRED. It was recorded but never required.
+     * LWS OAuth Profile section 4.1 makes the issuer REQUIRED. It was recorded but never required.
      */
     @Test
     void missingIssuerRejected() throws Exception {

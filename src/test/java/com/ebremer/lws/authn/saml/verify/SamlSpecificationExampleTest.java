@@ -41,7 +41,8 @@ import com.ebremer.lws.authn.saml.SamlConstants;
 
 /**
  * The SAML suite's own example, as published in the Working Draft of 9 November 2026
- * (https://www.w3.org/TR/2026/WD-lws10-authn-saml-20261109/, Example 1), run through the verifier.
+ * (https://www.w3.org/TR/2026/WD-lws10-authn-saml-20261109/, Example 1; unchanged in the Working
+ * Draft of 16 November 2026 and the editor's draft of 30 November 2026), run through the verifier.
  *
  * <p>That edition's one change is to this example: its outer {@code </ds:Signature>} closing tag had been
  * printed as a second {@code </ds:SignedInfo>} (w3c/lws-protocol#298), so the example was not

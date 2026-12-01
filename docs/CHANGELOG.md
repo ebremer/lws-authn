@@ -18,8 +18,8 @@ Brings the provider up to the LWS editor's drafts of **21 September 2026** (`w3c
 `3ddc642`). Two changes to the drafts since 0.2.0's baseline touch this provider, and implementing the
 second properly exposed four places where the self-signed CID verifier did not follow Controlled
 Identifiers 1.0 §3.3, which that suite cites normatively for selecting a key. Checked since against the
-drafts of **19 October 2026** (`9a08ff6`) and the editions of **9 November 2026** (`db64f56`), which
-change nothing this provider implements.
+drafts of **19 October 2026** (`9a08ff6`), the editions of **9 November 2026** (`db64f56`) and the
+specifications as of **30 November 2026** (`81768d3`), which change nothing this provider implements.
 
 > ### If you are upgrading an existing deployment, read this section
 >
@@ -93,6 +93,17 @@ change nothing this provider implements.
   23 October), and ReSpec section references, with the IANA registrations citing core's own
   *Authorization* section (#281). Its authentication section is the text of 21 September. The OpenID and
   self-signed CID suites are still the Working Drafts of 15 October.
+- **Re-reviewed against the specifications as of 30 November 2026** (`w3c/lws-protocol` at `81768d3`):
+  no normative change to authentication, so no change to the verifiers. Core's *Authentication* and
+  *Authorization* sections moved, the first word for word, into a new document, the **LWS OAuth Profile**
+  (an editor's draft, #299), which core's Working Draft of 23 November requires LWS servers and clients
+  to conform to; it keeps their numbering, so the credential data model is the profile's §4.1, and the
+  comments and documents that cited core's §4.1 and §4.3 cite the profile's. The three suites were
+  published as Working Drafts on 16 November 2026 taking "authentication credential" and
+  "authentication suite" from the profile; no clause and no example changed. Core's other changes are
+  storage business: `application/cid` for a storage description (#306), which this provider already
+  reads and serves, `application/ld+json` in the LWS profile for a container (#307), and a data
+  resource's media type and size per representation (#277).
 
 ### Security
 

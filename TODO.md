@@ -5,9 +5,10 @@ evaluation against the **W3C Linked Web Storage specifications as they stood on 
 
 - **Code reviewed:** `master` at `edda85b` (version `0.3.0-SNAPSHOT`), every file under `src/`,
   `pom.xml`, CI, Docker, scripts, the demo realm and `docs/`.
-- **Specification baseline:** `w3c/lws-protocol` at `db64f56` (9 November 2026: core and the SAML
-  suite republished that day), re-checked on 9 November 2026 — see
-  [Specification baseline](#specification-baseline-9-november-2026). The review itself was against
+- **Specification baseline:** `w3c/lws-protocol` at `81768d3` (30 November 2026: core's Working Draft
+  of 23 November, the suites' of 16 November, and the new LWS OAuth Profile's editor's draft),
+  re-checked on 1 December 2026 — see
+  [Specification baseline](#specification-baseline-30-november-2026). The review itself was against
   `ef02548` (5 October 2026); nothing it relies on has changed since.
 - **Tree state:** `mvn clean package` green on JDK 25 (GraalVM CE 25.0.4) — **179 unit tests, 0
   failures**. `LwsAuthIT` was **not** run (no Docker in the review environment). GitHub CI is green on
@@ -65,18 +66,45 @@ Dependabot updates are stuck (R-40).
 
 ---
 
-## Specification baseline (9 November 2026)
+## Specification baseline (30 November 2026)
 
-| Document | Latest published version on 9 November 2026 | Editor's draft |
+| Document | Latest published version on 30 November 2026 | Editor's draft |
 |---|---|---|
-| Linked Web Storage Protocol 1.0 (core) | W3C Working Draft **9 November 2026** | `db64f56`; authentication text unchanged since 21 September |
-| LWS 1.0 Authn Suite: Self-signed Identity (Controlled Identifiers) | W3C Working Draft **15 October 2026** | same text; editorial since 21 September |
-| LWS 1.0 Authn Suite: OpenID Connect | W3C Working Draft **15 October 2026** | same text; editorial since 3 August |
-| LWS 1.0 Authn Suite: SAML 2.0 | W3C Working Draft **9 November 2026** | same text; editorial since 3 August |
+| Linked Web Storage Protocol 1.0 (core) | W3C Working Draft **23 November 2026** | `81768d3`; its authentication text is now the OAuth profile's |
+| Linked Web Storage OAuth Profile 1.0 | not published | `81768d3`; core's *Authentication* section (unchanged since 21 September) and *Authorization* section |
+| LWS 1.0 Authn Suite: Self-signed Identity (Controlled Identifiers) | W3C Working Draft **16 November 2026** | same text; editorial since 21 September |
+| LWS 1.0 Authn Suite: OpenID Connect | W3C Working Draft **16 November 2026** | same text; editorial since 3 August |
+| LWS 1.0 Authn Suite: SAML 2.0 | W3C Working Draft **16 November 2026** | same text; editorial since 3 August |
 | LWS 1.0 Authn Suite: Self-signed Identity using did:key | **Discontinued Draft, 29 September 2026** | discontinued 18 September in favour of the self-signed CID suite |
 | Linked Web Storage Vocabulary | W3C Group Note Draft 14 July 2026 | `lws:OpenIdProvider` unchanged |
 | Controlled Identifiers (CID) 1.0 | W3C Recommendation, 15 May 2025 | — |
 | Decentralized Identifiers (DIDs) 1.1 | W3C Candidate Recommendation Snapshot, 5 March 2026 | context URL still answers `300` |
+
+**Re-check of 1 December 2026** (`db64f56..81768d3`, eight commits; the published editions compared as
+rendered, core's Working Drafts of 9 and 23 November and the suites' of 15 October (SAML 9 November) and
+16 November): no normative change to authentication, so no change to the verifiers. W-8 happened.
+
+- **The LWS OAuth Profile (#299, merged 16 November).** Core's *Authentication* section moves, word for
+  word, into a new document, the *Linked Web Storage OAuth Profile 1.0* (`lws10-oauth`, an editor's
+  draft), with core's *Authorization* section and their security, privacy and IANA considerations. The
+  profile keeps the numbering: §4.1 the credential data model (subject, issuer and client, an audience
+  restriction RECOMMENDED), §4.2 validation (signed, trust out of band), §4.3 token type identifiers. Core
+  keeps a section *Authentication and Authorization* that requires an LWS server to conform to the
+  profile as a storage server and an LWS client as a client, and lets a server support further
+  authorization mechanisms. The code comments, `COMPLIANCE.md` and the walkthroughs that cited "core
+  §4.1" or "§4.3" cite the profile's.
+- **The suites (Working Drafts of 16 November), references only.** "Authentication credential" and
+  "authentication suite" are now defined by the OAuth profile, "agent" still by core; each suite lists
+  the profile among its normative references. No clause and no example changed: the examples R-55 runs
+  are byte for byte those of the earlier editions.
+- **The profile's authorization text, server side.** #301 gives `invalid_token` alone as the example
+  error of a failed token validation; a storage server is "an LWS Server acting in the OAuth 2.0 resource
+  server role"; its 401 links to the storage as core's *Discovery and Binding* describes. None of it is
+  this provider's: it is not a storage server or an authorization server (`COMPLIANCE.md`, divergence 9).
+- **Core (Working Draft of 23 November), storage side.** A storage description is `application/cid`
+  (#306), and this provider already reads and serves a controlled identifier document under that media
+  type (R-19); a container is `application/ld+json` in the LWS profile (#307); a data resource's media
+  type and size belong to its representations (#277). #293 is editorial; #316 and #319 are tooling.
 
 **Re-check of 9 November 2026** (`9a08ff6..db64f56`, five commits; the published editions compared as
 rendered, the 15 October SAML and 23 October core Working Drafts against those of 9 November): no
@@ -1492,6 +1520,9 @@ is needed.
   editorial, or a merge of #96, #152 or #200 (W-2, W-3).
   **Triggered again and done 9 November 2026:** core and the SAML suite were republished that day, SAML
   for a closing tag in its example (#298); nothing normative changed. Next trigger as before, or W-8.
+  **Triggered again and done 1 December 2026:** W-8 merged, and the suites were republished on 16
+  November with the OAuth profile's terms; nothing normative changed. Next trigger as before, or a
+  Working Draft of the OAuth profile.
 - [x] **W-9 · Keycloak 26.8.2** (5 November 2026; 26.8.1 on 13 October). Patch releases of 26.8 with,
   between them, more than fifty security fixes (SAML 1.1 parser denial of service, a SAML redirect-binding
   signature bypass, token-exchange expiry and mTLS binding, DCR claim forgery among them).
@@ -1502,20 +1533,25 @@ is needed.
   Caffeine 3.2.4, commons-collections4 4.5.0, slf4j-api 2.0.18, protobuf 4.35.0 and the rest as in
   26.8.0); only Netty 4.1.138 → 4.1.139, Quarkus 3.40.1 → 3.40.1.1, Vert.x 4.5.34 → 4.5.35, Hibernate
   Validator 9.1.3 → 9.1.5, Keycloak's own JARs, and brotli4j, which 26.8.2 no longer ships. Docs say
-  "26.8.2 or a later 26.8 release".
+  "26.8.2 or a later 26.8 release". `mvn clean verify -Dlws.authn.requireDocker=true` (Windows Maven,
+  Docker Desktop) is green: 432 unit tests, 33 in `LwsAuthIT` against the 26.8.2 container, 5 on the
+  JAR.
 - [x] **W-7 · Report an upstream inconsistency.**
   Core's authorization-server metadata example lists `urn:ietf:params:oauth:token-type:id-token`
   (hyphen); the OpenID suite, core's own token-request example and RFC 8693 use `…:id_token`. The code
   uses `id_token`, correctly. File an issue on `w3c/lws-protocol` so `lws-server` does not copy the typo.
   **Fixed upstream** by w3c/lws-protocol#275 (`0e7ad18`, 15 October 2026), in core's Working Draft of
   19 October; no issue needed.
-- [ ] **W-8 · `w3c/lws-protocol` branch `extract-oauth-profile`** (`5a61ce2`, 5 November 2026; not
+- [x] **W-8 · `w3c/lws-protocol` branch `extract-oauth-profile`** (`5a61ce2`, 5 November 2026; not
   merged, no Working Draft). Moves core's *Authentication* section, unchanged, and its *Authorization*
   section into a new *Linked Web Storage OAuth Profile 1.0* (`lws10-oauth`). The suites would then take
   "authentication credential" and "authentication suite" from that document, "agent" still from core.
   Nothing a verifier checks changes; if it merges, what this repository calls "core §4.1" (the
   credential data model) becomes the OAuth profile's, in `COMPLIANCE.md`, `TODO.md` and the code
   comments that cite it.
+  **Merged** as #299 on 16 November 2026, and in core's Working Draft of 23 November; the profile is
+  still an editor's draft. **Done 1 December 2026** on branch `drafts-2026-11-30`: the citations name
+  the profile's §4.1 and §4.3, the archive below and `CHANGELOG.md`'s history excepted.
 
 ---
 

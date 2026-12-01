@@ -2,7 +2,9 @@
 
 A [Keycloak](https://www.keycloak.org/) **26.8** extension implementing the authentication suites of
 the W3C [Linked Web Storage (LWS)](https://www.w3.org/TR/lws10-core/) 1.0 protocol, in which a **signed
-token bound to an identity** is used as an authentication credential — all three of its suites:
+token bound to an identity** is used as an [authentication credential](https://w3c.github.io/lws-protocol/lws10-oauth/#dfn-authentication-credentials)
+(a term of the LWS OAuth Profile, which the protocol's authentication and authorization follow) — all
+three of its suites:
 
 - [**OpenID Connect**](https://w3c.github.io/lws-protocol/lws10-authn-openid/) — Keycloak is the
   OpenID Provider; the ID Token's `sub` is a CID URL.

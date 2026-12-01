@@ -47,7 +47,7 @@ Create a SAML client (your SP) in the realm and arrange for the assertion's `<Na
 user's CID URL (controlled identifier) — via the client's *Name ID format* / NameID settings. Keycloak
 signs assertions with the realm SAML signing key by default.
 
-The `<NameID>` has to be a URI: LWS core says the subject "MUST be a URI", and the verifier refuses a
+The `<NameID>` has to be a URI: the LWS OAuth Profile says the subject "MUST be a URI", and the verifier refuses a
 username or an email address (`subjectIsUri`). Keycloak's `<Issuer>` is the realm URL, an entity URI,
 as the verifier requires (`issuerWellFormed`).
 

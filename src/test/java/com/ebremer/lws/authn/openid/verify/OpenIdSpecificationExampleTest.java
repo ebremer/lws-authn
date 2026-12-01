@@ -45,7 +45,8 @@ import com.sun.net.httpserver.HttpServer;
 /**
  * The OpenID Connect suite's own examples, as published in the Working Draft of 15 October 2026
  * (https://www.w3.org/TR/2026/WD-lws10-authn-openid-20261015/, Examples 1 and 2; unchanged in the
- * editor's draft of 9 November 2026), run through the verifier.
+ * Working Draft of 16 November 2026 and the editor's draft of 30 November 2026), run through the
+ * verifier.
  *
  * <p>Example 1's header and payload are the JWS's own bytes, whitespace and member order included, and
  * Example 2 is the document the subject's server answers with — a service with no {@code id}, unlike the
