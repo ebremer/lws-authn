@@ -490,6 +490,16 @@ each may reject a document that used to verify. Check your issuers' documents be
   saved with a mapper is ignored — and *Add to ID token and userinfo* sets both, because OIDC Core
   §5.3.2 requires userinfo's `sub` to match the ID Token's exactly: with the ID Token on and userinfo
   off, a client checking that saw two different subjects.
+- **Built and tested against Keycloak 26.8.2** (W-9), released 5 November 2026; it was 26.8.0. **Run the
+  provider on 26.8.2 or a later 26.8 release**: 26.8.1 and 26.8.2 are patch releases of the same minor,
+  together more than fifty security fixes, among them SAML 1.1 parser loops that exhaust the server
+  (CVE-2026-107602, CVE-2026-110931), a SAML redirect-binding signature bypass (CVE-2026-117691), a
+  token-exchange token with no expiry (CVE-2026-96460), and Standard Token Exchange skipping mTLS
+  binding (CVE-2026-97846). The provider compiles against 26.8.2 unchanged. Of the libraries it shares
+  with Keycloak or relocates, none changed: the 26.8.2 distribution differs from 26.8.0 only in
+  Netty, Quarkus, Vert.x and Hibernate Validator patch releases, Keycloak's own JARs, and the brotli4j
+  decoder it dropped. The `Dockerfile` pins the 26.8.2 image by digest (`sha256:7e66a96e…`, the index
+  Quay serves since its rebuild of 19 November).
 - **Built and tested against Keycloak 26.8.0** (was 26.7.3; W-5), released 1 October 2026. **Run the
   provider on 26.8.0 or a later 26.8 release**; from 26.7 that is a minor upgrade of the server — every
   node stopped, the database migrated — so read Keycloak's migration notes first. Its security fixes

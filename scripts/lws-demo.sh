@@ -14,7 +14,7 @@
 #   6. dereference the resulting CID URL (the controlled identifier document)
 #   7. run the credential through the provider's /verify endpoint
 #
-# Requirements: curl 7.76 or later, jq, and a running Keycloak 26.8 (26.8.0 or later) with the
+# Requirements: curl 7.76 or later, jq, and a running Keycloak 26.8 (26.8.2 or later) with the
 # lws-authn provider deployed (kc.sh build && kc.sh start). Defaults target `kc.sh start-dev` on
 # http://localhost:8080 with the bootstrap admin admin/admin.
 #

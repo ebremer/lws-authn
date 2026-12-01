@@ -354,7 +354,7 @@ can mint credentials for an identity they should not control. `INSTALL.md` step 
 
 ## Verification
 
-`mvn clean verify` — 432 unit tests plus 33 in `LwsAuthIT` against a real Keycloak 26.8.0 container,
+`mvn clean verify` — 432 unit tests plus 33 in `LwsAuthIT` against a real Keycloak 26.8.2 container,
 and 5 that read the built JAR. Every rule the verifiers apply has a test that fails if the rule is
 deleted (R-44).
 Each suite's own examples are run as published (R-55): the OpenID suite's ID Token against its

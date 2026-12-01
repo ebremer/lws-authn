@@ -14,7 +14,7 @@
 # endpoint. So this verifies at /lws-ssi-cid/verify, with a 'kid' naming the verification method the
 # did:key's DID document lists (<did>#<multibase>) — that suite requires one.
 #
-# Requirements: curl 7.76 or later, jq, node, and a running Keycloak 26.8 (26.8.0 or later) with the lws-authn provider deployed.
+# Requirements: curl 7.76 or later, jq, node, and a running Keycloak 26.8 (26.8.2 or later) with the lws-authn provider deployed.
 # Defaults target `kc.sh start-dev` on http://localhost:8080, realm `master` (any realm works —
 # the verifier is realm-agnostic).
 #

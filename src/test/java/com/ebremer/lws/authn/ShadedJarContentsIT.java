@@ -39,7 +39,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 class ShadedJarContentsIT {
 
-    /** Packages bundled as they are, none of which the Keycloak 26.8.0 server has on its runtime classpath. */
+    /** Packages bundled as they are, none of which the Keycloak 26.8.2 server has on its runtime classpath. */
     private static final List<String> UNRELOCATED = List.of(
             "com/ebremer/lws/authn/",          // this provider, and everything relocated under .shaded
             "org/apache/jena/",

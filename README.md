@@ -23,14 +23,14 @@ and the changelog. Its source is [`docs/`](docs/).
 With Docker, from a checkout:
 
 ```bash
-docker compose up --build --wait     # Keycloak 26.8.0 + lws-authn + a demo realm, at http://localhost:8080
+docker compose up --build --wait     # Keycloak 26.8.2 + lws-authn + a demo realm, at http://localhost:8080
 bash scripts/lws-demo.sh             # issue an ID Token whose sub is a CID URL, and verify it
 ```
 
 This is a development setup (admin `admin` / `admin`, plain HTTP); see
 [Run with Docker](https://ebremer.github.io/lws-authn/build.html#run-with-docker).
 
-Or, with JDK 21+, Maven, and a Keycloak install — 26.8.0 or a later 26.8 release — at `$KC_HOME`:
+Or, with JDK 21+, Maven, and a Keycloak install — 26.8.2 or a later 26.8 release — at `$KC_HOME`:
 
 ```bash
 mvn clean package                                  # builds target/lws-authn-<version>.jar

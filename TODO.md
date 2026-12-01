@@ -1492,6 +1492,17 @@ is needed.
   editorial, or a merge of #96, #152 or #200 (W-2, W-3).
   **Triggered again and done 9 November 2026:** core and the SAML suite were republished that day, SAML
   for a closing tag in its example (#298); nothing normative changed. Next trigger as before, or W-8.
+- [x] **W-9 · Keycloak 26.8.2** (5 November 2026; 26.8.1 on 13 October). Patch releases of 26.8 with,
+  between them, more than fifty security fixes (SAML 1.1 parser denial of service, a SAML redirect-binding
+  signature bypass, token-exchange expiry and mTLS binding, DCR claim forgery among them).
+  **Done 1 December 2026** on branch `drafts-2026-11-30`. `keycloak.version` 26.8.2, the `Dockerfile`
+  (`quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e…`, the index Quay serves since its rebuild of 19
+  November) and `LwsAuthIT`'s fallback with it. Libraries, by listing `lib/lib/main` of both server
+  distributions: nothing the provider shares or relocates changed (commons-codec 1.22.1, Titanium 1.3.3,
+  Caffeine 3.2.4, commons-collections4 4.5.0, slf4j-api 2.0.18, protobuf 4.35.0 and the rest as in
+  26.8.0); only Netty 4.1.138 → 4.1.139, Quarkus 3.40.1 → 3.40.1.1, Vert.x 4.5.34 → 4.5.35, Hibernate
+  Validator 9.1.3 → 9.1.5, Keycloak's own JARs, and brotli4j, which 26.8.2 no longer ships. Docs say
+  "26.8.2 or a later 26.8 release".
 - [x] **W-7 · Report an upstream inconsistency.**
   Core's authorization-server metadata example lists `urn:ietf:params:oauth:token-type:id-token`
   (hyphen); the OpenID suite, core's own token-request example and RFC 8693 use `…:id_token`. The code

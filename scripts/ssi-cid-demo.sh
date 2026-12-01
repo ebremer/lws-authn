@@ -17,7 +17,7 @@
 #   7. mints a self-issued ES256 JWT (sub == iss == client_id == the document URL)
 #   8. runs it through the provider's /lws-ssi-cid/verify endpoint
 #
-# Requirements: curl 7.76 or later, jq, openssl, xxd, and a running Keycloak 26.8 (26.8.0 or later)
+# Requirements: curl 7.76 or later, jq, openssl, xxd, and a running Keycloak 26.8 (26.8.2 or later)
 # with the lws-authn provider deployed. Defaults target `kc.sh start-dev` on http://localhost:8080 with
 # admin/admin.
 #
