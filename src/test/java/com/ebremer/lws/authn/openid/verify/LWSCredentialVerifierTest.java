@@ -57,7 +57,7 @@ class LWSCredentialVerifierTest {
 
     /**
      * P1-O1. The suite: "The ID Token MUST use the `azp` (authorized party) claim for the LWS client
-     * identifier", and LWS core §4.1 makes the client a REQUIRED claim. It was previously not read at
+     * identifier", and LWS OAuth Profile §4.1 makes the client a REQUIRED claim. It was previously not read at
      * all.
      */
     @Test

@@ -226,7 +226,7 @@ public class LWSSubMapper extends AbstractOIDCProtocolMapper
      *
      * <ul>
      *   <li>It must be an absolute {@code http}/{@code https} URL: the subject of an LWS credential MUST
-     *       be a URI (core §4.1), and the OpenID suite has a verifier dereference it.</li>
+     *       be a URI (LWS OAuth Profile §4.1), and the OpenID suite has a verifier dereference it.</li>
      *   <li>At most 255 ASCII characters (OIDC Core §2).</li>
      *   <li>Nothing in this realm's own URL space but the user's own hosted CID URL. {@code {issuer}/lws/cid/
      *       <another user's id>} is a document this realm serves listing this issuer as the subject's

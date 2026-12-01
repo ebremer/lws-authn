@@ -35,7 +35,8 @@ import com.ebremer.lws.authn.ssicid.SsiCidConstants;
 /**
  * The self-signed CID suite's own examples, as published in the Working Draft of 15 October 2026
  * (https://www.w3.org/TR/2026/WD-lws10-authn-ssi-cid-20261015/, Examples 1 and 2; unchanged in the
- * editor's draft of 9 November 2026), run through the verifier.
+ * Working Draft of 16 November 2026 and the editor's draft of 30 November 2026), run through the
+ * verifier.
  *
  * <p>Both are used exactly as printed, whitespace and member order included: Example 1's header and
  * payload are the JWS's own bytes, and Example 2 is the document the subject's server answers with. The

@@ -18,8 +18,8 @@ Brings the provider up to the LWS editor's drafts of **21 September 2026** (`w3c
 `3ddc642`). Two changes to the drafts since 0.2.0's baseline touch this provider, and implementing the
 second properly exposed four places where the self-signed CID verifier did not follow Controlled
 Identifiers 1.0 §3.3, which that suite cites normatively for selecting a key. Checked since against the
-drafts of **19 October 2026** (`9a08ff6`) and the editions of **9 November 2026** (`db64f56`), which
-change nothing this provider implements.
+drafts of **19 October 2026** (`9a08ff6`), the editions of **9 November 2026** (`db64f56`) and the
+specifications as of **30 November 2026** (`81768d3`), which change nothing this provider implements.
 
 > ### If you are upgrading an existing deployment, read this section
 >
@@ -93,6 +93,17 @@ change nothing this provider implements.
   23 October), and ReSpec section references, with the IANA registrations citing core's own
   *Authorization* section (#281). Its authentication section is the text of 21 September. The OpenID and
   self-signed CID suites are still the Working Drafts of 15 October.
+- **Re-reviewed against the specifications as of 30 November 2026** (`w3c/lws-protocol` at `81768d3`):
+  no normative change to authentication, so no change to the verifiers. Core's *Authentication* and
+  *Authorization* sections moved, the first word for word, into a new document, the **LWS OAuth Profile**
+  (an editor's draft, #299), which core's Working Draft of 23 November requires LWS servers and clients
+  to conform to; it keeps their numbering, so the credential data model is the profile's §4.1, and the
+  comments and documents that cited core's §4.1 and §4.3 cite the profile's. The three suites were
+  published as Working Drafts on 16 November 2026 taking "authentication credential" and
+  "authentication suite" from the profile; no clause and no example changed. Core's other changes are
+  storage business: `application/cid` for a storage description (#306), which this provider already
+  reads and serves, `application/ld+json` in the LWS profile for a container (#307), and a data
+  resource's media type and size per representation (#277).
 
 ### Security
 
@@ -490,6 +501,16 @@ each may reject a document that used to verify. Check your issuers' documents be
   saved with a mapper is ignored — and *Add to ID token and userinfo* sets both, because OIDC Core
   §5.3.2 requires userinfo's `sub` to match the ID Token's exactly: with the ID Token on and userinfo
   off, a client checking that saw two different subjects.
+- **Built and tested against Keycloak 26.8.2** (W-9), released 5 November 2026; it was 26.8.0. **Run the
+  provider on 26.8.2 or a later 26.8 release**: 26.8.1 and 26.8.2 are patch releases of the same minor,
+  together more than fifty security fixes, among them SAML 1.1 parser loops that exhaust the server
+  (CVE-2026-107602, CVE-2026-110931), a SAML redirect-binding signature bypass (CVE-2026-117691), a
+  token-exchange token with no expiry (CVE-2026-96460), and Standard Token Exchange skipping mTLS
+  binding (CVE-2026-97846). The provider compiles against 26.8.2 unchanged. Of the libraries it shares
+  with Keycloak or relocates, none changed: the 26.8.2 distribution differs from 26.8.0 only in
+  Netty, Quarkus, Vert.x and Hibernate Validator patch releases, Keycloak's own JARs, and the brotli4j
+  decoder it dropped. The `Dockerfile` pins the 26.8.2 image by digest (`sha256:7e66a96e…`, the index
+  Quay serves since its rebuild of 19 November).
 - **Built and tested against Keycloak 26.8.0** (was 26.7.3; W-5), released 1 October 2026. **Run the
   provider on 26.8.0 or a later 26.8 release**; from 26.7 that is a minor upgrade of the server — every
   node stopped, the database migrated — so read Keycloak's migration notes first. Its security fixes

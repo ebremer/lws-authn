@@ -56,7 +56,7 @@ final class SamlFixtures {
     static final String NS = "urn:oasis:names:tc:SAML:2.0:assertion";
     static final String PROTOCOL_NS = "urn:oasis:names:tc:SAML:2.0:protocol";
     static final String AUDIENCE = "https://app.example/SAML";
-    /** LWS core §4.1: a subject "MUST be a URI" (R-20). These used to be bare names. */
+    /** LWS OAuth Profile §4.1: a subject "MUST be a URI" (R-20). These used to be bare names. */
     static final String ALICE = "https://id.example/alice";
     static final String STATUS_SUCCESS = "urn:oasis:names:tc:SAML:2.0:status:Success";
 

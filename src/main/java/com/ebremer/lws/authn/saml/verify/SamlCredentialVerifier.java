@@ -300,7 +300,7 @@ public class SamlCredentialVerifier {
                 result.error("Assertion <NameID> subject is empty");
                 return result.fail();
             }
-            // LWS core §4.1: the subject "MUST be a URI". A bare name ("alice"), an email address or a
+            // LWS OAuth Profile §4.1: the subject "MUST be a URI". A bare name ("alice"), an email address or a
             // transient handle identifies someone only to this IdP, and is not an LWS subject (R-20).
             boolean subjectIsUri = isAbsoluteUri(subjectValue);
             result.check("subjectIsUri", subjectIsUri);
@@ -310,7 +310,7 @@ public class SamlCredentialVerifier {
             }
 
             // "The SAML token MUST use the `saml:Issuer` element for the LWS issuer identifier", and
-            // LWS core §4.1 makes the issuer a REQUIRED claim. Recording it without requiring it would
+            // LWS OAuth Profile §4.1 makes the issuer a REQUIRED claim. Recording it without requiring it would
             // let a credential through with no identified issuing party at all.
             Element issuer = firstChild(assertion, NS, "Issuer");
             String issuerValue = issuer == null ? null : issuer.getTextContent().trim();
@@ -321,7 +321,7 @@ public class SamlCredentialVerifier {
                 result.error("The verified assertion has no <Issuer>");
                 return result.fail();
             }
-            // LWS core §4.1: the issuer "MUST be a URI". SAML Profiles §4.1.4.2: its Format "MUST be
+            // LWS OAuth Profile §4.1: the issuer "MUST be a URI". SAML Profiles §4.1.4.2: its Format "MUST be
             // omitted or have a value of urn:oasis:names:tc:SAML:2.0:nameid-format:entity" — an Issuer
             // in any other format is not naming an entity at all (R-20).
             String issuerFormat = attr(issuer, "Format");

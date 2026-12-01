@@ -203,7 +203,7 @@ public class LWSCredentialVerifier {
             }
 
             // The suite: "The ID Token MUST use the `azp` (authorized party) claim for the LWS client
-            // identifier", and LWS core 4.1 makes the client a REQUIRED claim of every credential.
+            // identifier", and LWS OAuth Profile §4.1 makes the client a REQUIRED claim of every credential.
             String azp = token.getIssuedFor();
             result.setClient(azp);
             boolean clientPresent = !isBlank(azp);

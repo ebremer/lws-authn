@@ -166,7 +166,7 @@ public class SamlVerificationResult {
     }
 
     /**
-     * The LWS client identifier the credential names. LWS core §4.1 makes the client a REQUIRED claim
+     * The LWS client identifier the credential names. LWS OAuth Profile §4.1 makes the client a REQUIRED claim
      * of every authentication credential, so a valid result always carries one: {@code azp} for
      * OpenID, {@code client_id} for the self-issued suites, and the {@code Recipient} of the bearer
      * {@code <SubjectConfirmationData>} for SAML.
@@ -180,7 +180,7 @@ public class SamlVerificationResult {
     }
 
     /**
-     * The token type URI this suite is associated with (LWS core §4.3), reported so a caller can feed
+     * The token type URI this suite is associated with (LWS OAuth Profile §4.3), reported so a caller can feed
      * the credential straight into an RFC 8693 token exchange.
      */
     public String getTokenType() {
