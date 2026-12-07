@@ -5,11 +5,12 @@ evaluation against the **W3C Linked Web Storage specifications as they stood on 
 
 - **Code reviewed:** `master` at `edda85b` (version `0.3.0-SNAPSHOT`), every file under `src/`,
   `pom.xml`, CI, Docker, scripts, the demo realm and `docs/`.
-- **Specification baseline:** `w3c/lws-protocol` at `81768d3` (30 November 2026: core's Working Draft
-  of 23 November, the suites' of 16 November, and the new LWS OAuth Profile's editor's draft),
-  re-checked on 1 December 2026 — see
-  [Specification baseline](#specification-baseline-30-november-2026). The review itself was against
-  `ef02548` (5 October 2026); nothing it relies on has changed since.
+- **Specification baseline:** `w3c/lws-protocol` at `c301ba4` (3 December 2026: the Working Drafts of
+  3 December of core and of the OpenID Connect suite, the other suites' of 16 November, and the LWS
+  OAuth Profile's editor's draft), re-checked on 7 December 2026 — see
+  [Specification baseline](#specification-baseline-3-december-2026). The review itself was against
+  `ef02548` (5 October 2026); since then one requirement it relies on has changed, the OpenID suite's
+  client in `aud` (**R-56**).
 - **Tree state:** `mvn clean package` green on JDK 25 (GraalVM CE 25.0.4) — **179 unit tests, 0
   failures**. `LwsAuthIT` was **not** run (no Docker in the review environment). GitHub CI is green on
   `master` at `edda85b`; **every pull-request run since 1 October fails** (R-40).
@@ -66,19 +67,48 @@ Dependabot updates are stuck (R-40).
 
 ---
 
-## Specification baseline (30 November 2026)
+## Specification baseline (3 December 2026)
 
-| Document | Latest published version on 30 November 2026 | Editor's draft |
+| Document | Latest published version on 7 December 2026 | Editor's draft |
 |---|---|---|
-| Linked Web Storage Protocol 1.0 (core) | W3C Working Draft **23 November 2026** | `81768d3`; its authentication text is now the OAuth profile's |
-| Linked Web Storage OAuth Profile 1.0 | not published | `81768d3`; core's *Authentication* section (unchanged since 21 September) and *Authorization* section |
+| Linked Web Storage Protocol 1.0 (core) | W3C Working Draft **3 December 2026** | `c301ba4`; its authentication text is now the OAuth profile's, its access requests and grants two documents of their own |
+| Linked Web Storage OAuth Profile 1.0 | not published | `c301ba4`; core's *Authentication* section (unchanged since 21 September) and *Authorization* section (`"https"` a required subject identifier type since 3 December) |
+| LWS Access Requests and Grants 1.0; LWS ODRL Access Profile 1.0 | not published | `c301ba4`; core's former *Access Requests and Grants* section, storage business |
 | LWS 1.0 Authn Suite: Self-signed Identity (Controlled Identifiers) | W3C Working Draft **16 November 2026** | same text; editorial since 21 September |
-| LWS 1.0 Authn Suite: OpenID Connect | W3C Working Draft **16 November 2026** | same text; editorial since 3 August |
+| LWS 1.0 Authn Suite: OpenID Connect | W3C Working Draft **3 December 2026** | same text; editorial since 3 August, but for the client in `aud`, a MUST since 3 December (R-56) |
 | LWS 1.0 Authn Suite: SAML 2.0 | W3C Working Draft **16 November 2026** | same text; editorial since 3 August |
 | LWS 1.0 Authn Suite: Self-signed Identity using did:key | **Discontinued Draft, 29 September 2026** | discontinued 18 September in favour of the self-signed CID suite |
 | Linked Web Storage Vocabulary | W3C Group Note Draft 14 July 2026 | `lws:OpenIdProvider` unchanged |
 | Controlled Identifiers (CID) 1.0 | W3C Recommendation, 15 May 2025 | — |
 | Decentralized Identifiers (DIDs) 1.1 | W3C Candidate Recommendation Snapshot, 5 March 2026 | context URL still answers `300` |
+
+**Re-check of 7 December 2026** (`81768d3..c301ba4`, three commits, all of 3 December; the published
+editions compared as rendered, the OpenID Connect Working Drafts of 16 November and 3 December and
+core's of 23 November and 3 December): **one normative change to authentication**, in the OpenID
+suite, and the OpenID verifier follows it (**R-56**).
+
+- **OpenID Connect (Working Draft of 3 December), #315.** "The `aud` claim MUST include the client
+  identifier and any additional target audience such as an authorization server", where it said SHOULD,
+  citing OpenID Connect Core §3.1.3.7; the suite's client identifier is `azp`. Nothing else in the suite
+  changed, and its examples are byte for byte those R-55 runs (Example 1's `aud` already lists its
+  `azp`).
+- **The LWS OAuth Profile (editor's draft), #312.** `subject_identifier_types_supported` lists URI scheme
+  names (`"https"`, where the text suggested `"https:"`) or `"did:"` plus a method; "An authorization
+  server MUST support the `https` subject identifier type", and "If this entry is present, its value
+  MUST include `"https"`". Authorization server metadata, which this provider does not publish
+  (`COMPLIANCE.md`, divergence 9); `lws-server` already lists `"https"`, `"did:key"` and `"did:web"`.
+  The profile's *Authentication* section is unchanged.
+- **Core (Working Draft of 3 December), #310.** The *Access Requests and Grants* section, its three terms
+  and its security and privacy considerations leave core for two new editor's drafts, *LWS Access
+  Requests and Grants* (`lws10-access`) and the *LWS ODRL Access Profile* (`lws10-odrl-profile`); the
+  sections after it move back by one. Storage business; this repository cites no core section numbered
+  after it.
+- **The self-signed CID and SAML suites** are still the Working Drafts of 16 November; nothing in them
+  has changed since.
+- **Not merged, watched:** branch `oauth-circular-dependencies` (4 December) removes the OAuth Profile's
+  dependency on core: "agent" defined in the profile, a "resource server" for the storage server, and a
+  401 challenge whose `realm` URI is the access token's audience. Authorization side; the *Authentication*
+  section is untouched. See **W-10**.
 
 **Re-check of 1 December 2026** (`db64f56..81768d3`, eight commits; the published editions compared as
 rendered, core's Working Drafts of 9 and 23 November and the suites' of 15 October (SAML 9 November) and
@@ -860,6 +890,33 @@ is needed.
   a real signed Response inside the server — and `samlEndpointMounted` now expects `200`/`valid: false`.
   Not done: an IdP that only has a metadata descriptor URL, and no certificate configured, offers none.
 
+- [x] **R-56 · OpenID: "The `aud` claim MUST include the client identifier" is not enforced.**
+  `Medium` · spec-conformance · `S` · *demonstrated (7 December 2026)*
+  The OpenID suite's Working Draft of 3 December 2026 (w3c/lws-protocol#315) makes the client in `aud` a
+  MUST: "The `aud` claim MUST include the client identifier and any additional target audience such as
+  an authorization server"; it was a SHOULD, and the suite makes `azp` the client identifier. The verifier
+  compared `aud` with a client only when the caller passed `client_id`, so an ID Token whose `aud` named
+  only `https://as.example`, with `azp` some client, verified (`valid: true`, no check failing). R-17
+  considered "`aud ∋ azp` by default" and left it out, because it binds the token to no one and the text
+  did not require it; the text now does, and a token without it is not an LWS authentication credential.
+  **Done.** New check `audienceContainsAuthorizedParty`, always, with the other claims and before
+  anything is fetched: `aud` must include `azp`, compared as an exact string (OpenID Connect compares
+  audiences so). It binds nothing to the caller — a token minted for another relying party names that
+  party in both claims — so `client_id` and `audience` keep their meaning, and the `COMPLIANCE.md`
+  warning stays. Keycloak's ID Tokens list the client in `aud` (`LwsAuthIT` asserts the check on one).
+  `OpenIdVerifierRulesTest.anAudienceWithoutItsOwnClientIsRefused` (with and without a caller's client
+  and audience; nothing fetched; the client among other audiences accepted),
+  `LWSCredentialVerifierTest.requiresTheClientInTheAudience` (`aud` as array and string, a trailing
+  slash and a capital are not the client), `OpenIdSpecificationExampleTest.theExampleWithoutItsClientInAudIsNotACredential`
+  (the suite's Example 1 without its client in `aud`) and `LwsAuthIT.openIdAudienceWithoutTheClientIsRejected`;
+  the unit tests fail against the previous verifier. `anAudienceWithoutTheClientIsRefused` now uses a
+  token for another relying party that is consistent with itself, so it still pins
+  `audienceContainsClient`. Docs: `COMPLIANCE.md` (status, §4 table, OpenID section, divergence 2),
+  `suites.md`, `CHANGELOG.md` (*Behaviour that got stricter*). `mvn clean verify
+  -Dlws.authn.requireDocker=true` (Windows Maven, Docker Desktop) is green: 435 unit tests, 34 in
+  `LwsAuthIT` against the 26.8.2 container, 5 on the JAR. The JAR changes, so a deployed provider
+  enforces this only once redeployed.
+
 ---
 
 ## P2 — Hardening, interoperability and SHOULD-level
@@ -1523,6 +1580,10 @@ is needed.
   **Triggered again and done 1 December 2026:** W-8 merged, and the suites were republished on 16
   November with the OAuth profile's terms; nothing normative changed. Next trigger as before, or a
   Working Draft of the OAuth profile.
+  **Triggered again and done 7 December 2026:** the OpenID suite and core were republished on 3
+  December, the suite with a normative change, the client in `aud` a MUST (R-56); the OAuth profile's
+  draft made `"https"` a required subject identifier type (#312, not applicable here). Next trigger as
+  before, a Working Draft of the OAuth profile, or W-10.
 - [x] **W-9 · Keycloak 26.8.2** (5 November 2026; 26.8.1 on 13 October). Patch releases of 26.8 with,
   between them, more than fifty security fixes (SAML 1.1 parser denial of service, a SAML redirect-binding
   signature bypass, token-exchange expiry and mTLS binding, DCR claim forgery among them).
@@ -1542,6 +1603,13 @@ is needed.
   uses `id_token`, correctly. File an issue on `w3c/lws-protocol` so `lws-server` does not copy the typo.
   **Fixed upstream** by w3c/lws-protocol#275 (`0e7ad18`, 15 October 2026), in core's Working Draft of
   19 October; no issue needed.
+- [ ] **W-10 · `w3c/lws-protocol` branch `oauth-circular-dependencies`** (`5f992a6`, 4 December 2026; not
+  merged). Removes the LWS OAuth Profile's dependency on core: the profile defines "agent" itself, says
+  "resource server" where it said "storage server", cites core informatively, and its 401 challenge
+  carries a `realm` whose URI is the access token's audience instead of a `Link` to the storage. Nothing
+  a verifier checks changes, and the *Authentication* section is untouched. If it merges: the suites
+  would presumably take "agent" from the profile, and `lws-server` (not this repository) follows the
+  challenge and audience change.
 - [x] **W-8 · `w3c/lws-protocol` branch `extract-oauth-profile`** (`5a61ce2`, 5 November 2026; not
   merged, no Working Draft). Moves core's *Authentication* section, unchanged, and its *Authorization*
   section into a new *Linked Web Storage OAuth Profile 1.0* (`lws10-oauth`). The suites would then take

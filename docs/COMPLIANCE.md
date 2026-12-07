@@ -10,23 +10,32 @@ nav_order: 5
 each suite enforces, which are deferred to the relying party, and what is supported. It is written for
 someone integrating against this provider, who needs to know what a `"valid": true` actually asserts.
 
-**Last reviewed:** 1 December 2026, against the specifications as they stood on 30 November 2026
-(`w3c/lws-protocol` at `81768d3`: core's Working Draft of 23 November 2026, the three suites' of 16
-November, and the editor's draft of a new document, the **LWS OAuth Profile**) and the code in this
-tree. No authentication requirement changed after the review of 6 October 2026, which was against
-`ef02548`. w3c/lws-protocol#299 moved core's *Authentication* section, word for word, and its
-*Authorization* section into the LWS OAuth Profile, which core now requires servers and clients to
-conform to: the credential data model this document cites as §4 is the profile's §4 (§4.1 data model,
-§4.2 validation, §4.3 type identifiers), numbered as it was in core, and the suites take
-"authentication credential" and "authentication suite" from the profile, "agent" still from core.
-Core's other changes since are storage business: `application/cid` for a storage description (#306),
-`application/ld+json` in the LWS profile for a container (#307), and a data resource's media type and
-size per representation (#277). Earlier reviews: 9 November (against `db64f56`: core and the SAML
-suite republished, an example's closing tag, #298, and core's create status codes, #263; since then
-each suite's own examples are tests, see *Verification*), 20 October (`9a08ff6`: the suites of 15
-October, core's RFC 9728 protected resource metadata, w3c/lws-protocol#256, and its storage changes
-#253 and #237), 6 October (`ef02548`; its findings are the R-items of `TODO.md`), 30 September
-(`9b03b32`), 22 September (`3ddc642`) and 3 September 2026.
+**Last reviewed:** 7 December 2026, against the specifications of 3 December 2026 (`w3c/lws-protocol`
+at `c301ba4`: the Working Drafts of 3 December of core and of the OpenID Connect suite, the self-signed
+CID and SAML suites' of 16 November, and the editor's draft of the **LWS OAuth Profile**) and the code
+in this tree. **One authentication requirement changed:** in the OpenID Connect suite "The `aud` claim
+MUST include the client identifier", where it said SHOULD (w3c/lws-protocol#315), and the verifier now
+requires it whatever the caller asks (`audienceContainsAuthorizedParty`, **R-56**). In the OAuth
+Profile an authorization server MUST support the `https` subject identifier type, and its metadata's
+`subject_identifier_types_supported`, when present, MUST include it, spelled `"https"` (#312):
+authorization-server business, not this provider's (divergence 9). Core's *Access Requests and Grants*
+section left it for two new editor's drafts, *LWS Access Requests and Grants* and the *LWS ODRL Access
+Profile* (#310): storage business.
+
+Between the review of 6 October 2026 (against `ef02548`) and this one, no authentication requirement
+changed. Earlier reviews: 1 December (against `81768d3`):
+w3c/lws-protocol#299 moved core's *Authentication* section, word for word, and its *Authorization*
+section into the LWS OAuth Profile, which core now requires servers and clients to conform to: the
+credential data model this document cites as §4 is the profile's §4 (§4.1 data model, §4.2 validation,
+§4.3 type identifiers), numbered as it was in core, and the suites take "authentication credential" and
+"authentication suite" from the profile, "agent" still from core; core's other changes then were
+storage business: `application/cid` for a storage description (#306), `application/ld+json` in the
+LWS profile for a container (#307), and a data resource's media type and size per representation
+(#277). 9 November (`db64f56`: core and the SAML suite republished, an example's closing tag, #298, and
+core's create status codes, #263; since then each suite's own examples are tests, see *Verification*),
+20 October (`9a08ff6`: the suites of 15 October, core's RFC 9728 protected resource metadata,
+w3c/lws-protocol#256, and its storage changes #253 and #237), 6 October (`ef02548`; its findings are
+the R-items of `TODO.md`), 30 September (`9b03b32`), 22 September (`3ddc642`) and 3 September 2026.
 
 Item ids like **P0-3** refer to [`TODO.md`](https://github.com/ebremer/lws-authn/blob/master/TODO.md), which carries the reasoning and the history.
 Where this document says a check exists, it names the field that appears in the `checks` object of the
@@ -39,12 +48,13 @@ verify response, so a claim here can be tested against a real response.
 These are **W3C Working Drafts**, not Recommendations. Conformance here means "matches the published
 normative requirements", not a Rec-level conformance certificate — the text can still change.
 
-| Document | Latest published version, 30 November 2026 | Editor's draft, as reviewed |
+| Document | Latest published version, 7 December 2026 | Editor's draft, as reviewed |
 |---|---|---|
-| Linked Web Storage Protocol 1.0 (core) | W3C Working Draft **23 November 2026** | same text — since #299 its *Authentication and Authorization* section only requires an LWS server and client to conform to the LWS OAuth Profile, and lets a server support further authorization mechanisms; its media types and representations changed (#306, #307, #277), which concern storage servers |
-| Linked Web Storage OAuth Profile 1.0 | not published (editor's draft only) | `81768d3`, 30 November 2026 — core's *Authentication* section, unchanged since 21 September (§4.1 credential data model, §4.2 validation, §4.3 type identifiers), and its *Authorization* section, whose authorization server metadata `subject_identifier_types_supported` and RFC 9728 protected resource metadata do not apply here (see *Known divergences*) |
+| Linked Web Storage Protocol 1.0 (core) | W3C Working Draft **3 December 2026** | same text — since #299 its *Authentication and Authorization* section only requires an LWS server and client to conform to the LWS OAuth Profile, and lets a server support further authorization mechanisms; its media types and representations changed (#306, #307, #277), and since #310 its *Access Requests and Grants* are documents of their own, all of which concern storage servers |
+| Linked Web Storage OAuth Profile 1.0 | not published (editor's draft only) | `c301ba4`, 3 December 2026 — core's *Authentication* section, unchanged since 21 September (§4.1 credential data model, §4.2 validation, §4.3 type identifiers), and its *Authorization* section, whose authorization server metadata `subject_identifier_types_supported` (since #312 an authorization server MUST support `https`, and a listed value MUST include `"https"`) and RFC 9728 protected resource metadata do not apply here (see *Known divergences*) |
+| LWS Access Requests and Grants 1.0; LWS ODRL Access Profile 1.0 | not published (editor's drafts only) | `c301ba4`, 3 December 2026 — core's former *Access Requests and Grants* section (#310); storage-server business, nothing here |
 | LWS 1.0 Authn Suite: Self-signed Identity (Controlled Identifiers) | W3C Working Draft **16 November 2026** | same text — **"designed to work with subject identifiers that use HTTPS URIs as well as DID URIs"**; worded more carefully since 21 September, and since 16 November its terms come from the OAuth profile; no requirement changed |
-| LWS 1.0 Authn Suite: OpenID Connect | W3C Working Draft **16 November 2026** | same text — OpenID Connect's capitalisation and wording since 3 August, terms from the OAuth profile since 16 November; no requirement changed |
+| LWS 1.0 Authn Suite: OpenID Connect | W3C Working Draft **3 December 2026** | same text — OpenID Connect's capitalisation and wording since 3 August, terms from the OAuth profile since 16 November, and since 3 December **"The `aud` claim MUST include the client identifier"** (it was SHOULD; #315), enforced here (`audienceContainsAuthorizedParty`, R-56) |
 | LWS 1.0 Authn Suite: SAML 2.0 | W3C Working Draft **16 November 2026** | same text — SAML's own terms since 3 August (`saml:NameID`, `saml:Issuer` and `saml:Audience` are elements, `Recipient` an attribute), since 9 November a well-formed example (its `</ds:Signature>`, #298), and terms from the OAuth profile since 16 November; no requirement changed |
 | LWS 1.0 Authn Suite: Self-signed Identity using did:key | W3C Working Draft 3 August 2026; published as a **Discontinued Draft on 29 September 2026** | discontinued 18 September 2026 in favour of the self-signed CID suite, which verifies `did:key` subjects |
 | Linked Web Storage Vocabulary | W3C Group Note Draft, **14 July 2026** | 30 November 2026 (adds `lws:StorageResource`, `lws:AccessRequest`, `lws:MoveResource` with `appliesTo` and `preservesIdentifier`, `as:Move`, and `lws:Representation` with `lws:representations`; `lws:OpenIdProvider`, the one term used here, is unchanged) |
@@ -85,7 +95,7 @@ suite to be associated with a token type URI.
 | subject REQUIRED, a URI | `subjectPresent` | `selfIssued` | `NameID` from the covered assertion, an absolute URI (`subjectIsUri`) |
 | issuer REQUIRED, a URI | `issuerPresent` + `issuerWellFormed` | `selfIssued` | `issuerPresent` + `issuerWellFormed` |
 | client REQUIRED | `clientPresent` (`azp`) | `selfIssued` (`client_id`) | `recipientPresent`; `recipientMatched` when one is given |
-| audience restriction | `audiencePresent` always; `audienceMatched` when one is given | `audiencePresent` + `audienceMatched`, both always | `audiencePresent` + `audienceMatched` |
+| audience restriction | `audiencePresent` and `audienceContainsAuthorizedParty` always; `audienceMatched` when one is given | `audiencePresent` + `audienceMatched`, both always | `audiencePresent` + `audienceMatched` |
 | signed (§4.2) | `signatureValid` | `signatureValid` | `signatureValid` |
 | token type URI (§4.3) | reported as `tokenType` on every result | | |
 
@@ -130,7 +140,10 @@ must be at least 2048 bits (`signingKeyStrong`; RFC 7518 §3.3). Signature
 (`signatureValid`) and an explicit `exp` (`notExpired`; a missing `exp` is not "never expires"). The
 claims OpenID Connect Core §2 makes REQUIRED in an ID Token are required whatever the caller asks:
 `iat` (`issuedAtPresent`) — not in the future, nor after `exp` (`issuedAtConsistent`) — and a non-blank
-`aud` (`audiencePresent`), checked with `sub`, `iss` and `azp` before anything is fetched. With
+`aud` (`audiencePresent`). That `aud` must include the client identifier, `azp`
+(`audienceContainsAuthorizedParty`): the suite's "The `aud` claim MUST include the client identifier",
+a SHOULD until its Working Draft of 3 December 2026 (R-56). All of these are checked with `sub`, `iss`
+and `azp` before anything is fetched. With
 `max-credential-lifetime-seconds` configured, `exp − iat` must be within it (`lifetimeWithinLimit`);
 neither suite bounds a credential's lifetime, so by default nothing does.
 
@@ -146,7 +159,8 @@ to it (`audienceMatched`).
 
 **Deferred to the relying party — read this.** Without `client_id`/`audience` the credential is fully
 validated but **nothing binds it to you**: a token minted for a different relying party by the same
-issuer will pass. Supply them wherever the result is treated as an authentication, or set the
+issuer will pass. That `aud` includes `azp` does not bind it either, since such a token names its own
+relying party in both. Supply them wherever the result is treated as an authentication, or set the
 deployment-wide `audience` so a caller that forgets cannot silently accept one. Restrict audiences at
 issuance too (Resource Indicators, RFC 8707).
 
@@ -336,14 +350,14 @@ Each is a decision, not an oversight; each names where the reasoning lives.
 | # | Divergence | Why |
 |---|---|---|
 | 1 | The LWS `client` identifier is required but **not required to be a URI** | The OAuth profile's §4.1 says SHOULD, not MUST. The bundled demo realm uses `lws-app`, a bare id, which is what Keycloak conventionally issues — see **P6-8**, and use a URI in production if your relying party cares. |
-| 2 | **OpenID: audience binding is optional per request** | The OAuth profile RECOMMENDS an audience restriction naming the authorization server, and OpenID Connect binds an ID Token to a relying party, not to an authorization server: requiring a match would reject conforming ID Tokens. `aud` must be present (OpenID Connect Core §2); matching it is enforced when the request passes `client_id` or `audience`, or the deployment configures `audience` (**P3-6**). The **self-signed CID** suite is different: there "the `aud` claim MUST include the target authorization server", every conforming credential names one, and the match is required — a request with no target is refused (**R-16**). SAML matches the audience when the request or the configuration names one, as OpenID does, but always requires an `<AudienceRestriction>` (divergence 11). |
+| 2 | **OpenID: audience binding is optional per request** | The OAuth profile RECOMMENDS an audience restriction naming the authorization server, and OpenID Connect binds an ID Token to a relying party, not to an authorization server: requiring a match would reject conforming ID Tokens. `aud` must be present (OpenID Connect Core §2) and include the token's own client identifier, `azp` (the suite, since 3 December 2026; **R-56**); matching it is enforced when the request passes `client_id` or `audience`, or the deployment configures `audience` (**P3-6**). The **self-signed CID** suite is different: there "the `aud` claim MUST include the target authorization server", every conforming credential names one, and the match is required — a request with no target is refused (**R-16**). SAML matches the audience when the request or the configuration names one, as OpenID does, but always requires an `<AudienceRestriction>` (divergence 11). |
 | 3 | **Replay protection is off by default** | No suite mandates it, and a verify endpoint is legitimately asked about the same live credential repeatedly. A caller of the self-signed suite opts in per request with `single_use=true` (**R-34**); the OpenID and SAML verifiers have none. |
 | 4 | **`cid/{userId}` is unauthenticated** | A controlled identifier is a URL others dereference; an identity document requiring a credential would not be dereferenceable. Enumeration is bounded — random-UUID ids, a uniform response shape, and a rate limit — not closed (**P3-7**). |
 | 5 | **The SAML verifier can trust a certificate the caller supplies** | SAML trust is out of band, and a relying party may hold it rather than this deployment. By default the realm's SAML identity providers are the trust — each certificate bound to its IdP's entity ID — and a caller may instead supply one; the result names the source and the certificate's fingerprint, and `request-certificates=false` turns the second off (**R-25**). See the suite section above. |
 | 6 | **Fetch happens before the signature is known good** | Required by the specification's cold-trust algorithm and unavoidable. The exposure is addressed instead: authenticated endpoints, rate limiting, SSRF vetting at resolution time, bounded timeouts and response size, and a per-host circuit breaker (**P0-3**, **P0-5**). The same applies to a `did:web` subject. |
 | 7 | **Only `did:key` and `did:web` are resolved** | The self-signed CID suite mandates no DID method. These two need no ledger and no third-party resolver; any other is refused by name rather than resolved through a service this provider would have to trust (**S-2**). |
 | 8 | **DID documents are read as JSON, not processed as JSON-LD** | DID 1.1 is a Candidate Recommendation and its JSON-LD context is not published at a stable URL, so there is no definition to bundle, and contexts are never fetched (see *Supported formats*). The structure the verifier reads — `id`, `authentication`, `verificationMethod`, `type`, `controller`, key material — is fixed by DID 1.1 and CID 1.0 rather than by the context (**S-3**). |
-| 9 | **No `subject_identifier_types_supported`, and no protected resource metadata** | The LWS OAuth Profile (core until 23 November 2026) defines the first as LWS *authorization server* metadata. `lws-authn` is not an authorization server and publishes no such metadata; it belongs to `lws-server`, which lists `https`, `did:key` and `did:web` for subjects this provider verifies (**S-5**). Likewise the RFC 9728 protected resource metadata that the profile requires (core since 19 October 2026, w3c/lws-protocol#256) is published by a storage server, to name its authorization servers; `lws-authn` has no storage. |
+| 9 | **No `subject_identifier_types_supported`, and no protected resource metadata** | The LWS OAuth Profile (core until 23 November 2026) defines the first as LWS *authorization server* metadata. `lws-authn` is not an authorization server and publishes no such metadata; it belongs to `lws-server`, which lists `https` (spelled `"https"`, as the profile requires since 3 December 2026), `did:key` and `did:web` for subjects this provider verifies (**S-5**). Likewise the RFC 9728 protected resource metadata that the profile requires (core since 19 October 2026, w3c/lws-protocol#256) is published by a storage server, to name its authorization servers; `lws-authn` has no storage. |
 | 10 | **Fetched documents are cached** | Both JWT suites encourage verifiers "to cache controlled identifier documents to reduce unnecessary network requests and the associated metadata leakage". Documents are reused for up to `http-cache-seconds` (default 300), less if their `Cache-Control` says so, never under `no-store`/`no-cache`/`private`; so a key removed from a document may verify for up to that long. A `kid` missing from a cached JWK set is asked for again, at most every 30 s (**R-26**). |
 | 11 | **SAML is read more narrowly than the Web Browser SSO profile** | The suite names no profile; these follow SAML Profiles §4.1.4 where the LWS use of an assertion allows, and are stricter where it does not (**R-32**, **R-39**). **An `<AudienceRestriction>` is always required**, even when no audience is asked for: the OAuth profile makes one RECOMMENDED and the suite contemplates "an authentication credential with no audience restrictions", but Profiles §4.1.4.2 says a bearer assertion "MUST contain an `<AudienceRestriction>`", and without one it is a bearer credential good anywhere. **Exactly one `<SubjectConfirmation>`**, though the profile allows several with "at least one" bearer: its `Recipient` is reported as the LWS client, and with several there would be no single one. A `NotBefore` on `<SubjectConfirmationData>`, which the profile says the bearer one "MUST NOT contain", is **honoured, not refused**. **`InResponseTo` and `Address` are not checked**: the verifier saw no `<AuthnRequest>` and does not see the presenter — a caller that sent the request checks `InResponseTo` itself. **Not supported, and refused:** `<EncryptedAssertion>`, `<EncryptedID>`, an assertion nested in another's `<Advice>`, and the Redirect binding's DEFLATE encoding; base64 must be strict apart from whitespace. |
 
@@ -361,14 +375,15 @@ can mint credentials for an identity they should not control. `INSTALL.md` step 
 
 ## Verification
 
-`mvn clean verify` — 432 unit tests plus 33 in `LwsAuthIT` against a real Keycloak 26.8.2 container,
+`mvn clean verify` — 435 unit tests plus 34 in `LwsAuthIT` against a real Keycloak 26.8.2 container,
 and 5 that read the built JAR. Every rule the verifiers apply has a test that fails if the rule is
 deleted (R-44).
 Each suite's own examples are run as published (R-55): the OpenID suite's ID Token against its
 controlled identifier document, the self-signed CID suite's JWT against its document — signed with the
 key that document publishes, RFC 7515 Appendix A.3's — and the SAML suite's Response, signed. Each
 verifies; as printed, each fails only for its October 2025 dates; and each is refused for an
-authorization server it does not name.
+authorization server it does not name. The OpenID example without its client in `aud` is refused for
+that alone (R-56).
 Roughly half the integration tests assert a *rejection*, including a full third-party OpenID Provider
 fixture broken one document at a time, because a verifier that wrongly rejects gets reported by its
 users and one that wrongly accepts does not.
