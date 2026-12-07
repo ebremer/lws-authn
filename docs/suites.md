@@ -57,9 +57,10 @@ incorporates by reference:
 > production — see [*Known divergences*](COMPLIANCE.md#known-divergences-and-deliberate-choices) in the
 > conformance statement.
 
-Without them the credential is still validated — signature, issuer, expiry, and a required `azp` — but
-nothing binds it to *you*, so a token minted for another relying party would pass. Supply them wherever
-the result is treated as an authentication.
+Without them the credential is still validated — signature, issuer, expiry, a required `azp`, and an
+`aud` that includes it, as the suite requires since 3 December 2026 — but nothing binds it to *you*, so
+a token minted for another relying party would pass. Supply them wherever the result is treated as an
+authentication.
 
 Walkthrough + runnable demo: **[OpenID Connect walkthrough](walkthrough-openid.md)** /
 **[`scripts/lws-demo.sh`](https://github.com/ebremer/lws-authn/blob/master/scripts/lws-demo.sh)** (`bash scripts/lws-demo.sh`).

@@ -19,7 +19,9 @@ Brings the provider up to the LWS editor's drafts of **21 September 2026** (`w3c
 second properly exposed four places where the self-signed CID verifier did not follow Controlled
 Identifiers 1.0 §3.3, which that suite cites normatively for selecting a key. Checked since against the
 drafts of **19 October 2026** (`9a08ff6`), the editions of **9 November 2026** (`db64f56`) and the
-specifications as of **30 November 2026** (`81768d3`), which change nothing this provider implements.
+specifications as of **30 November 2026** (`81768d3`), which change nothing this provider implements,
+and against the specifications of **3 December 2026** (`c301ba4`), whose OpenID Connect suite makes an
+`aud` that includes the client identifier a MUST, which the OpenID verifier now requires (R-56).
 
 > ### If you are upgrading an existing deployment, read this section
 >
@@ -104,6 +106,18 @@ specifications as of **30 November 2026** (`81768d3`), which change nothing this
   storage business: `application/cid` for a storage description (#306), which this provider already
   reads and serves, `application/ld+json` in the LWS profile for a container (#307), and a data
   resource's media type and size per representation (#277).
+- **Re-reviewed against the specifications of 3 December 2026** (`w3c/lws-protocol` at `c301ba4`): **one
+  authentication requirement changed.** The OpenID Connect suite, published as a Working Draft on 3
+  December 2026, says "The `aud` claim MUST include the client identifier and any additional target
+  audience such as an authorization server", where it said SHOULD (#315, after OpenID Connect Core
+  §3.1.3.7); the client identifier is `azp`. The OpenID verifier now requires it (see *Behaviour that
+  got stricter*). The LWS OAuth Profile's editor's draft says an authorization server MUST support the
+  `https` subject identifier type, spelled `"https"` (not `"https:"`, as the text had suggested), and
+  that `subject_identifier_types_supported`, when present, MUST include it (#312): authorization-server
+  metadata, **not applicable here**, and `lws-server` already lists `"https"`. Core, published as a
+  Working Draft on 3 December 2026, moved its *Access Requests and Grants* section into two new
+  editor's drafts, *LWS Access Requests and Grants* and the *LWS ODRL Access Profile* (#310): storage
+  business. The self-signed CID and SAML suites are still the Working Drafts of 16 November.
 
 ### Security
 
@@ -332,6 +346,13 @@ realm under the default `bearer` access mode, before any signature is checked.
   every ID Token; they were only read when the caller passed `client_id` or `audience`. Both are now
   checked before anything is fetched (`audiencePresent`, `issuedAtPresent`). Every provider known to
   this project sets both.
+- **An OpenID ID Token's `aud` must include its own `azp`** (R-56): the suite's "The `aud` claim MUST
+  include the client identifier", a SHOULD until its Working Draft of 3 December 2026. A token whose
+  `aud` names only an authorization server, or another party, now fails `audienceContainsAuthorizedParty`
+  whatever the caller asks, before anything is fetched. Keycloak puts the client in every ID Token's
+  `aud`, as OpenID Connect Core §2 requires; a provider that issues a token for one client with only
+  another in `aud` is the case this refuses. It binds nothing to the caller: `client_id` and `audience`
+  still do that.
 - **The subject's document must have the subject as its topmost `id`** (R-18), in both JWT suites. For a
   JSON document the check was "some node in the graph is the subject", which a document about somebody
   else passed by nesting `{"id": sub, …}` under `alsoKnownAs` — and in the self-signed suite that nested
@@ -596,7 +617,7 @@ each may reject a document that used to verify. Check your issuers' documents be
 
 ### Tests
 
-**432 unit tests, 33 in `LwsAuthIT` and 5 in `ShadedJarContentsIT`** (0.2.0 had 144 and 23). Every
+**435 unit tests, 34 in `LwsAuthIT` and 5 in `ShadedJarContentsIT`** (0.2.0 had 144 and 23). Every
 rule a verifier applies now has a test that fails when the rule is deleted (R-44), each checked by
 breaking the rule: the OpenID rules decided after a fetch, against a local server playing the provider
 and the subject's host; the self-signed CID rules at the `verify()` level, and `did:web` resolution,
@@ -609,7 +630,8 @@ certificate in the request.
 **Each suite's own examples are tests** (R-55): the OpenID suite's ID Token and controlled identifier
 document, the self-signed CID suite's JWT and document (signed with RFC 7515 Appendix A.3's key, the
 one the example document publishes) and the SAML suite's Response, each taken as published, verify;
-as printed each fails only for its dates, and each is refused for another authorization server.
+as printed each fails only for its dates, and each is refused for another authorization server; the
+OpenID one is refused, for that alone, without its client in `aud` (R-56).
 `keycloak-crypto-default` is a test dependency so that a unit test can build an EC `JsonWebKey` the way
 Keycloak does; without Keycloak's `CryptoIntegration` it could not, which is why none had.
 

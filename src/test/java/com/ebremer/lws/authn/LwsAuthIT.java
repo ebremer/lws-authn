@@ -722,6 +722,23 @@ class LwsAuthIT {
     }
 
     /**
+     * R-56. The suite, since its Working Draft of 3 December 2026: "The {@code aud} claim MUST include the
+     * client identifier", which is {@code azp}. A token whose {@code aud} names only the authorization
+     * server is not an LWS authentication credential, whether or not the caller names a client or an
+     * audience.
+     */
+    @Test
+    void openIdAudienceWithoutTheClientIsRejected() throws Exception {
+        OpenIdFixture op = new OpenIdFixture("aud-without-client");
+        Map<String, Object> claims = op.claims();
+        claims.put("aud", List.of("https://as.example"));
+        String token = SelfIssuedJwts.sign(claims, "RS256", "op-key", op.keyPair.getPrivate(),
+                SelfIssuedJwts.jcaFor("RS256"));
+        assertRejected(op.verify(token, Map.of()), "audienceContainsAuthorizedParty");
+        assertRejected(op.verify(token, Map.of("audience", "https://as.example")), "audienceContainsAuthorizedParty");
+    }
+
+    /**
      * OpenID Connect Core §3.1.3.7 steps 3-5, which the suite incorporates by reference: a token minted
      * for one relying party must not verify for another. Run against Keycloak's own ID Token, because
      * that is the credential a real caller holds.
@@ -738,6 +755,8 @@ class LwsAuthIT {
         // And the control: the same token, named correctly, still verifies.
         JsonNode right = verifyOpenId(Map.of("credential", idToken(), "client_id", "lws-app"));
         assertTrue(right.get("valid").asBoolean(), () -> "expected valid, got: " + right);
+        // Keycloak's ID Token names its client in 'aud', as the suite requires since 3 December 2026 (R-56).
+        assertTrue(right.get("checks").get("audienceContainsAuthorizedParty").asBoolean(), right::toString);
     }
 
     /**

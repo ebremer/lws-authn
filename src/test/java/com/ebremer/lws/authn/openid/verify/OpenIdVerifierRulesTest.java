@@ -296,7 +296,8 @@ class OpenIdVerifierRulesTest {
         assertValid(result);
         for (String check : new String[]{"subjectDereferenced", "subjectIdMatches", "openIdProviderServiceLocated",
                 "issuerDiscoveryMatches", "algorithmAdvertised", "jwksResolved", "signatureValid", "notExpired",
-                "audienceContainsClient", "authorizedPartyMatchesClient", "audienceMatched"}) {
+                "audienceContainsAuthorizedParty", "audienceContainsClient", "authorizedPartyMatchesClient",
+                "audienceMatched"}) {
             assertEquals(Boolean.TRUE, result.getChecks().get(check), check);
         }
         assertEquals(op.sub, result.getSubject());
@@ -613,13 +614,43 @@ class OpenIdVerifierRulesTest {
         assertEquals(Boolean.TRUE, result.getChecks().get("audienceContainsClient"), "aud was right");
     }
 
-    /** R-44, {@code audienceContainsClient}. Core §3.1.3.7 step 3: {@code aud} "MUST contain" the client. */
+    /**
+     * R-44, {@code audienceContainsClient}. Core §3.1.3.7 step 3: {@code aud} "MUST contain" the client. The
+     * token is another relying party's, consistent with itself ({@code azp} in {@code aud}, R-56), so only
+     * the caller's client tells it apart.
+     */
     @Test
     void anAudienceWithoutTheClientIsRefused() throws Exception {
         Fixture op = new Fixture();
-        VerificationResult result = verify(op.idToken(claims -> claims.put("aud", List.of("https://other-client.example/app"))),
-                CLIENT, null);
+        VerificationResult result = verify(op.idToken(claims -> {
+            claims.put("azp", "https://other-client.example/app");
+            claims.put("aud", List.of("https://other-client.example/app"));
+        }), CLIENT, null);
         assertRefusedBy(result, "audienceContainsClient");
+        assertEquals(Boolean.TRUE, result.getChecks().get("audienceContainsAuthorizedParty"));
+    }
+
+    /**
+     * R-56, {@code audienceContainsAuthorizedParty}. The suite, since 3 December 2026: "The {@code aud} claim
+     * MUST include the client identifier", which is {@code azp}. Refused whether or not the caller names a
+     * client or an audience, and before anything is fetched; with the client among other audiences it is
+     * accepted.
+     */
+    @Test
+    void anAudienceWithoutItsOwnClientIsRefused() throws Exception {
+        Fixture op = new Fixture();
+        String token = op.idToken(claims -> claims.put("aud", List.of("https://as.example")));
+        for (String[] caller : new String[][]{{null, null}, {null, "https://as.example"}, {CLIENT, "https://as.example"}}) {
+            VerificationResult result = verify(token, caller[0], caller[1]);
+            assertRefusedBy(result, "audienceContainsAuthorizedParty");
+            assertNull(result.getChecks().get("subjectDereferenced"), "nothing fetched");
+            assertTrue(result.getErrors().toString().contains("does not include its 'azp'"), result.getErrors().toString());
+        }
+
+        VerificationResult among = verify(op.idToken(claims -> claims.put("aud", List.of("https://as.example", CLIENT))),
+                CLIENT, "https://as.example");
+        assertValid(among);
+        assertEquals(Boolean.TRUE, among.getChecks().get("audienceContainsAuthorizedParty"));
     }
 
     /** R-44, {@code audienceMatched}: a credential not restricted to the authorization server verifying it. */

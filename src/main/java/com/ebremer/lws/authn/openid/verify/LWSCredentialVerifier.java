@@ -8,7 +8,8 @@
  *
  * Algorithm:
  *   1. The signing algorithm MUST NOT be "none", and no critical header may be present (RFC 7515).
- *   2. The credential MUST carry sub, iss and azp (the LWS subject, issuer and client identifiers).
+ *   2. The credential MUST carry sub, iss and azp (the LWS subject, issuer and client identifiers),
+ *      and an aud that includes the client identifier, azp (the suite, since 3 December 2026).
  *   3. Dereference the 'sub' claim to a controlled identifier document (CID) whose 'id' equals 'sub'.
  *   4. The CID MUST list a service with type https://www.w3.org/ns/lws#OpenIdProvider whose
  *      serviceEndpoint equals the 'iss' claim.
@@ -245,6 +246,18 @@ public class LWSCredentialVerifier {
             result.check("audiencePresent", audiencePresent);
             if (!audiencePresent) {
                 result.error("ID Token is missing the required 'aud' claim, or names a blank audience");
+                return result.fail();
+            }
+            // The suite, since its Working Draft of 3 December 2026 (w3c/lws-protocol#315, a SHOULD
+            // before): "The `aud` claim MUST include the client identifier and any additional target
+            // audience such as an authorization server", and the client identifier is `azp`. A token whose
+            // `aud` leaves out its own client is not an LWS authentication credential, whoever asks (R-56).
+            // This binds the token to no one — a token minted for another relying party names that party
+            // in both claims — which is what `client_id` and `audience`, below, are for.
+            boolean audienceHasAuthorizedParty = JwsChecks.audienceIncludes(audience, azp);
+            result.check("audienceContainsAuthorizedParty", audienceHasAuthorizedParty);
+            if (!audienceHasAuthorizedParty) {
+                result.error("ID Token 'aud' does not include its 'azp', the LWS client identifier");
                 return result.fail();
             }
 
