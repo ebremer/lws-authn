@@ -45,8 +45,8 @@ import com.sun.net.httpserver.HttpServer;
 /**
  * The OpenID Connect suite's own examples, as published in the Working Draft of 15 October 2026
  * (https://www.w3.org/TR/2026/WD-lws10-authn-openid-20261015/, Examples 1 and 2; unchanged in the
- * Working Draft of 16 November 2026 and the editor's draft of 30 November 2026), run through the
- * verifier.
+ * Working Drafts of 16 November and 3 December 2026, the last of which makes the rule the example's
+ * {@code aud} follows a MUST), run through the verifier.
  *
  * <p>Example 1's header and payload are the JWS's own bytes, whitespace and member order included, and
  * Example 2 is the document the subject's server answers with — a service with no {@code id}, unlike the
@@ -189,8 +189,13 @@ class OpenIdSpecificationExampleTest {
 
     /** Example 1 with these dates, signed by the OpenID Provider's key: ES256, R‖S as RFC 7518 §3.4 has it. */
     private String example(long iat, long exp) throws Exception {
+        return example(iat, exp, PAYLOAD);
+    }
+
+    /** {@link #example(long, long)} with {@code payload} in place of Example 1's. */
+    private String example(long iat, long exp, String payload) throws Exception {
         Base64.Encoder b64 = Base64.getUrlEncoder().withoutPadding();
-        String payload = localized(PAYLOAD).replace("IAT", Long.toString(iat)).replace("EXP", Long.toString(exp));
+        payload = localized(payload).replace("IAT", Long.toString(iat)).replace("EXP", Long.toString(exp));
         String input = b64.encodeToString(HEADER.getBytes(StandardCharsets.UTF_8)) + "."
                 + b64.encodeToString(payload.getBytes(StandardCharsets.UTF_8));
         Signature signature = Signature.getInstance("SHA256withECDSAinP1363Format");
@@ -237,7 +242,8 @@ class OpenIdSpecificationExampleTest {
             for (String check : new String[]{"signingAlgorithmNotNone", "subjectIdMatches",
                     "openIdProviderServiceLocated", "issuerDiscoveryMatches", "algorithmAdvertised", "jwksResolved",
                     "algorithmMatchesKey", "signatureValid", "notExpired", "issuedAtPresent", "audiencePresent",
-                    "audienceContainsClient", "authorizedPartyMatchesClient", "audienceMatched"}) {
+                    "audienceContainsAuthorizedParty", "audienceContainsClient", "authorizedPartyMatchesClient",
+                    "audienceMatched"}) {
                 assertEquals(Boolean.TRUE, result.getChecks().get(check), contentType + ": " + check);
             }
         }
@@ -276,6 +282,28 @@ class OpenIdSpecificationExampleTest {
 
         assertFalse(result.isValid());
         assertEquals(Map.of("audienceContainsClient", false), failed(result), () -> result.getErrors().toString());
+    }
+
+    /**
+     * The example's {@code aud} names its client, as the suite requires since its Working Draft of 3 December
+     * 2026 ("The {@code aud} claim MUST include the client identifier"; it was a SHOULD). Without the client
+     * the example is not an LWS authentication credential, whatever the caller asks, and that is the one
+     * check that fails (R-56).
+     */
+    @Test
+    void theExampleWithoutItsClientInAudIsNotACredential() throws Exception {
+        String payload = PAYLOAD.replace("\"aud\": [\"https://client.example/17da1b\", \"https://as.example\"]",
+                "\"aud\": [\"https://as.example\"]");
+        assertFalse(payload.equals(PAYLOAD));
+        long now = Instant.now().getEpochSecond();
+        String token = example(now, now + (EXAMPLE_EXP - EXAMPLE_IAT), payload);
+        for (String[] caller : new String[][]{{null, null}, {null, AUTHORIZATION_SERVER}, {CLIENT, AUTHORIZATION_SERVER}}) {
+            VerificationResult result = verify(token, caller[0], caller[1]);
+
+            assertFalse(result.isValid());
+            assertEquals(Map.of("audienceContainsAuthorizedParty", false), failed(result),
+                    () -> result.getErrors().toString());
+        }
     }
 
     /** A session whose ES256 signature provider is the JDK's; nothing else is offered, or needed. */

@@ -180,6 +180,29 @@ class LWSCredentialVerifierTest {
         }
     }
 
+    /**
+     * R-56. The suite, since its Working Draft of 3 December 2026: "The {@code aud} claim MUST include the
+     * client identifier", and {@code azp} is the client identifier. Checked with the other claims, before
+     * anything is fetched, and as an exact string, as OpenID Connect compares audiences.
+     */
+    @Test
+    void requiresTheClientInTheAudience() {
+        long now = java.time.Instant.now().getEpochSecond();
+        for (String aud : new String[]{"[\"https://as.example\"]", "\"https://as.example\"",
+                "[\"https://c.example/\"]", "[\"https://C.example\"]"}) {
+            VerificationResult r = verify("{\"alg\":\"RS256\"}",
+                    "{" + CLAIMS + ",\"aud\":" + aud + ",\"iat\":" + now + ",\"exp\":" + (now + 300) + "}");
+            assertEquals(Boolean.FALSE, r.getChecks().get("audienceContainsAuthorizedParty"), aud);
+            assertFalse(r.isValid(), aud);
+        }
+        for (String aud : new String[]{"[\"https://c.example\"]", "\"https://c.example\"",
+                "[\"https://as.example\",\"https://c.example\"]"}) {
+            VerificationResult r = verify("{\"alg\":\"RS256\"}",
+                    "{" + CLAIMS + ",\"aud\":" + aud + ",\"iat\":" + now + ",\"exp\":" + (now + 300) + "}");
+            assertEquals(Boolean.TRUE, r.getChecks().get("audienceContainsAuthorizedParty"), aud);
+        }
+    }
+
     /** R-28, with R-17. An {@code iat} in the future, or after {@code exp}, is not one a clock wrote. */
     @Test
     void rejectsAnIssuedAtInTheFutureOrAfterExpiry() {
