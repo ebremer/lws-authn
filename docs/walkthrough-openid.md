@@ -17,7 +17,7 @@ LWS (Linked Web Storage) server consumes it.
 | **You** (a user) | Need a **CID URL** — a dereferenceable identity URL. |
 | **Keycloak + `lws-authn`** | Your **OpenID Provider** (`iss`). Issues the ID Token *and* hosts the document your CID URL resolves to. |
 | **A client app** | What you log into; it gets the ID Token from Keycloak over normal OIDC. |
-| **An LWS server** | The resource server (an LWS storage). It is the *verifier* — it runs the same algorithm as the provider's `/verify` endpoint. |
+| **An LWS server** | The resource server (an LWS storage), and the authorization server that issues access tokens for it, which may be the same server. The authorization server is the *verifier* — it runs the same algorithm as the provider's `/verify` endpoint. |
 
 **The idea that makes it work:** you never register Keycloak with the LWS server. The server
 establishes trust *dynamically* — it dereferences your `sub` (CID URL), sees that your own document
@@ -163,7 +163,7 @@ syntaxes. The document says: *the OpenID Provider for this subject is this Keycl
 
 ### 6. Verify the credential
 
-This is exactly what an LWS server does, exposed as an endpoint:
+This is exactly what an LWS authorization server does with the credential, exposed as an endpoint:
 
 ```bash
 curl -s -X POST "$(echo "$ID_TOKEN" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | jq -r .iss)/lws/verify" \
@@ -187,20 +187,48 @@ curl -s -X POST "$(echo "$ID_TOKEN" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/
 }
 ```
 
-A `valid: true` here means any conformant LWS server will accept the same credential.
+A `valid: true` here means the ID Token is a valid authentication credential under the OpenID Connect
+suite, which is what an LWS authorization server checks before it issues an access token for it.
 
 ### 7. Present it to an LWS server
 
-Your client app presents the ID Token as the LWS credential on requests to the server:
+Under the [LWS OAuth Profile](https://w3c.github.io/lws-protocol/lws10-oauth/#authorization), the ID
+Token does not go to the storage itself. Your client app exchanges it at the storage's authorization
+server for an access token, and presents that:
 
 ```bash
-curl https://storage.example/alice/profile -H "Authorization: Bearer $ID_TOKEN"
+# 1. An unauthenticated request is answered 401. The challenge names the realm the access token will
+#    be for, and the protected resource metadata, which names the authorization server.
+curl -si https://storage.example/alice/profile | grep -i '^www-authenticate'
+#   WWW-Authenticate: Bearer realm="https://storage.example/alice/",
+#     resource_metadata="https://storage.example/.well-known/oauth-protected-resource/alice/profile"
+curl -s https://storage.example/.well-known/oauth-protected-resource/alice/profile
+#   {"resource": "https://storage.example/alice/profile", "authorization_servers": ["https://as.example"]}
+
+# 2. Exchange the ID Token (RFC 8693) at the token_endpoint that
+#    https://as.example/.well-known/lws-configuration names, for the URL you asked for.
+curl -s https://as.example/token \
+  -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+  --data-urlencode resource=https://storage.example/alice/profile \
+  --data-urlencode subject_token="$ID_TOKEN" \
+  -d subject_token_type=urn:ietf:params:oauth:token-type:id_token
+
+# 3. Check that the access token's aud includes the realm from step 1, then present it.
+curl https://storage.example/alice/profile -H "Authorization: Bearer $LWS_ACCESS_TOKEN"
 ```
 
-The server then does what step 6 did — dereferences `sub`, confirms the `OpenIdProvider` service
-equals `iss`, runs OpenID Connect Discovery, validates the signature — and authenticates the request
-**as your CID URL**. Your storage's access rules are written against that CID URL, so this is now
-*your* identity on that server. No server-side configuration of Keycloak is required.
+The authorization server does what step 6 did — dereferences `sub`, confirms the `OpenIdProvider`
+service equals `iss`, runs OpenID Connect Discovery, validates the signature — and issues an access
+token whose `sub` is **your CID URL**. Your storage's access rules are written against that CID URL, so
+this is now *your* identity on that server. No server-side configuration of Keycloak is required.
+
+Before step 2 the client checks that the metadata's URL has the scheme and authority of the URL it
+asked for, and that its `resource` is that URL. If the token's `aud` does not include the challenge's
+`realm`, the client must not present it. The `realm`, that `aud` check, and a `resource` that is the
+requested URL are the profile's since 15 December 2026. A server built to earlier drafts names its
+storage in a `Link` header of the 401 instead, and expects that storage's URL as `resource`. Some servers, [`lws-server`](https://github.com/ebremer/lws-server) among them, also
+accept the ID Token itself as `Authorization: Bearer $ID_TOKEN`. Core lets a server offer further
+mechanisms like this one; a server that implements only the profile does not.
 
 ---
 
@@ -242,9 +270,14 @@ If you already own a CID URL (e.g. on your own storage), point `sub` at it:
 - **Frontend URL / hostname** — set it so `iss`, the CID URL, and discovery are stable and publicly
   dereferenceable; otherwise tokens minted on one host won't validate when fetched from another.
 - **HTTPS** — required outside localhost (`sslRequired`).
-- **Audience** — the LWS server validates `aud`. If it requires its own URL as the audience, add a
-  Keycloak **Audience** mapper or use Resource Indicators (RFC 8707) / OAuth 2.0 Token Exchange
-  (RFC 8693, token type `urn:ietf:params:oauth:token-type:id_token`).
+- **Audience** — the LWS OAuth Profile's §4.1 RECOMMENDS an audience restriction naming the
+  authorization server the credential is exchanged at, and an authorization server may require one. To
+  put it in `aud` beside the client, add a Keycloak **Audience** mapper or use Resource Indicators
+  (RFC 8707).
+- **A URI client identifier** — the authorization server copies the credential's client, `azp`, into
+  the access token's `client_id`, which the profile requires to be a URI. The demo's bare `lws-app`
+  verifies here, but an authorization server can refuse to exchange it, as `lws-server` does. Register
+  the client under a URI client id (see step 4).
 - **Turn off Direct Access Grants** — it's enabled here only to make the walkthrough scriptable; real
   apps use the Authorization Code flow.
 - **Presentation & DPoP** — *how* the token is attached to LWS requests (plain `Bearer` vs a

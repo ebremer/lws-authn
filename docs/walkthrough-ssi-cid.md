@@ -180,13 +180,26 @@ the suite requires that, so a request without one — and without a configured `
 
 ### 7. Present it to an LWS server
 
+As in step 7 of the [OpenID Connect walkthrough](walkthrough-openid.md), the JWT does not go to the
+storage itself. Your client exchanges it at the storage's authorization server, the
+`https://as.example` its `aud` names, for an access token, and presents that:
+
 ```bash
-curl https://storage.example/agent/ -H "Authorization: Bearer $JWT"
+curl -s https://as.example/token \
+  -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+  --data-urlencode resource=https://storage.example/agent/ \
+  --data-urlencode subject_token="$JWT" \
+  -d subject_token_type=urn:ietf:params:oauth:token-type:jwt
+curl https://storage.example/agent/ -H "Authorization: Bearer $LWS_ACCESS_TOKEN"
 ```
 
-The server dereferences `sub`, selects the verification method whose key matches the JWT `kid`,
-validates the signature, and authenticates the request as that identifier — no configuration of
-Keycloak required, because the identity carries its own key.
+The authorization server dereferences `sub`, selects the verification method whose key matches the JWT
+`kid`, validates the signature, checks that the JWT's `aud` names it, and issues an access token for
+that identifier. Keycloak needs no configuration for this, because the identity carries its own key. The
+`resource` is the URL the client asked for. The client learns the authorization server, and the
+`realm` the access token's `aud` must include, from the storage's 401. A server that also accepts the
+JWT itself as `Authorization: Bearer $JWT`, as `lws-server` does, makes the same checks on every
+request.
 
 ---
 
@@ -200,5 +213,6 @@ Keycloak required, because the identity carries its own key.
   subject, the self-issued `sub`/`iss`/`client_id` must be exactly the document's `id` (the demo reads
   it back from the document to be sure).
 - **Audience / token type.** The credential carries the suite's token type URI
-  `urn:ietf:params:oauth:token-type:jwt` when exchanged; the verifier requires an `aud`. Restrict it to
-  the target server in production.
+  `urn:ietf:params:oauth:token-type:jwt` when exchanged, and its `aud` must include the authorization
+  server it is exchanged at: the suite says "The `aud` claim MUST include the target authorization
+  server", and the verifier checks it against the `audience` it is given.

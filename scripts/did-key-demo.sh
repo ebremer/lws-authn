@@ -150,8 +150,9 @@ printf '%s' "$RESULT" | jq . 2>/dev/null || printf '%s\n' "$RESULT"
 
 if [ "$(printf '%s' "$RESULT" | json '.valid // false')" = true ]; then
   printf '\n\033[1;36m== PASS\033[0m\n'
-  echo "The did:key carries its own key, so any LWS server can verify this with no prior setup:"
-  echo "    curl https://storage.example/ -H \"Authorization: Bearer \$JWT\""
+  echo "The did:key carries its own key, so an LWS authorization server that accepts did:key subjects"
+  echo "can verify it with no prior setup. Exchange it there for an access token (RFC 8693, subject_token_type"
+  echo "urn:ietf:params:oauth:token-type:jwt) and present that to the storage; see docs/walkthrough-ssi-cid.md, step 7."
 else
   printf '\033[1;31mFAIL — see errors above\033[0m\n' >&2; exit 1
 fi

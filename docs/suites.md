@@ -99,7 +99,9 @@ the verifier knows which one it is; a request without one is a `400`, before any
 (`notReplayed: false`) whenever it is asked about again with `single_use=true`, until its `exp` plus the
 clock skew has passed. The record is Keycloak's single-use object store, shared across a cluster. A
 credential still valid for more than a day cannot be held to one use and is refused when that is asked.
-Leave it off otherwise: a storage server looks at the same token on every request it carries.
+Leave it off otherwise: under the LWS OAuth Profile a client may exchange the same credential once for
+each realm it needs an access token for, and a storage server that accepts credentials directly sees
+the same one on every request it carries.
 
 The document a verifier dereferences must therefore be CID-conformant: an `id` equal to the subject,
 and the key listed under `authentication` (CID 1.0 §2.3 — a key defined under `verificationMethod`

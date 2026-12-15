@@ -221,10 +221,13 @@ printf '%s' "$RESULT" | jq . 2>/dev/null || printf '%s\n' "$RESULT"
 if [ "$(printf '%s' "$RESULT" | json '.valid // false')" = true ]; then
   note "PASS"
   echo "'$SUB' is a working LWS identity issued by $ISS."
-  echo "Present this ID Token to an LWS server, e.g.:"
-  echo "    curl https://storage.example/ -H \"Authorization: Bearer \$ID_TOKEN\""
-  echo "The server fetches the CID URL above, sees it names this issuer as its OpenID Provider,"
-  echo "validates the signature, and authenticates the request as that CID URL."
+  echo "Exchange this ID Token at an LWS storage's authorization server for an access token (RFC 8693):"
+  echo "    curl <token_endpoint> -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \\"
+  echo "      --data-urlencode resource=<the URL you asked for> --data-urlencode subject_token=\"\$ID_TOKEN\" \\"
+  echo "      -d subject_token_type=urn:ietf:params:oauth:token-type:id_token"
+  echo "The authorization server fetches the CID URL above, sees it names this issuer as its OpenID"
+  echo "Provider, validates the signature, and issues an access token for that CID URL."
+  echo "Then present the access token to the storage. See docs/walkthrough-openid.md, step 7."
 else
   die "FAIL — the credential did not validate (see errors above)."
 fi

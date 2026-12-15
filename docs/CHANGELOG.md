@@ -18,10 +18,11 @@ Brings the provider up to the LWS editor's drafts of **21 September 2026** (`w3c
 `3ddc642`). Two changes to the drafts since 0.2.0's baseline touch this provider, and implementing the
 second properly exposed four places where the self-signed CID verifier did not follow Controlled
 Identifiers 1.0 §3.3, which that suite cites normatively for selecting a key. Checked since against the
-drafts of **19 October 2026** (`9a08ff6`), the editions of **9 November 2026** (`db64f56`) and the
-specifications as of **30 November 2026** (`81768d3`), which change nothing this provider implements,
-and against the specifications of **3 December 2026** (`c301ba4`), whose OpenID Connect suite makes an
-`aud` that includes the client identifier a MUST, which the OpenID verifier now requires (R-56).
+drafts of **19 October 2026** (`9a08ff6`), the editions of **9 November 2026** (`db64f56`), and the
+specifications as of **30 November 2026** (`81768d3`) and **15 December 2026** (`c7e94f0`), none of
+which changes anything this provider implements. Also checked against the specifications of **3 December
+2026** (`c301ba4`), whose OpenID Connect suite makes an `aud` that includes the client identifier a
+MUST, which the OpenID verifier now requires (R-56).
 
 > ### If you are upgrading an existing deployment, read this section
 >
@@ -118,6 +119,18 @@ and against the specifications of **3 December 2026** (`c301ba4`), whose OpenID 
   Working Draft on 3 December 2026, moved its *Access Requests and Grants* section into two new
   editor's drafts, *LWS Access Requests and Grants* and the *LWS ODRL Access Profile* (#310): storage
   business. The self-signed CID and SAML suites are still the Working Drafts of 16 November.
+- **Re-reviewed against the specifications of 15 December 2026** (`w3c/lws-protocol` at `c7e94f0`): no
+  authentication requirement changed, so no change to the verifiers. The three suites are still the
+  Working Drafts of 3 December (OpenID Connect) and 16 November, and they and the LWS OAuth Profile's
+  *Authentication* section are byte for byte the text reviewed on 7 December. The profile's
+  *Authorization* section no longer depends on core (#325). Its classes are a client, an authorization
+  server and a *resource server*, which is what core, published as a Working Draft on 15 December 2026,
+  now requires an LWS server to be. A resource server's 401 challenge carries a `realm`, an absolute URI
+  that the access token's `aud` must include, and a client asks the authorization server for a token
+  for the URL it requested (`resource`), not for the storage a `Link` header named. Authorization
+  business, **not applicable here**: this provider is not a resource server, and its `/verify`
+  endpoints keep Keycloak's own challenge (divergence 9). Core's new *Metadata* section (#323) and the
+  ODRL access profile (#324) concern storage servers.
 
 ### Security
 
@@ -655,6 +668,13 @@ The documentation is now a website, <https://ebremer.github.io/lws-authn/>, buil
 and are pages of it, as are the README's reference sections — build and deploy, each suite's
 endpoints, configuration, hardening, limitations. The README is now a summary. Each document exists in
 one place, so there is one copy of each to keep current.
+
+The walkthroughs and demo scripts no longer end by sending the credential straight to a storage
+(R-57). Under the LWS OAuth Profile, a client exchanges the credential at the storage's authorization
+server (RFC 8693, `resource` the URL it asked for) and presents the access token it gets. The OpenID
+Connect walkthrough shows each step, with the `realm` check the profile added on 15 December 2026.
+Presenting the credential itself works only with a server that offers it as an extra mechanism, as
+`lws-server` does.
 
 ---
 
