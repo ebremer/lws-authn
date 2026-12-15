@@ -756,9 +756,11 @@ If `subjectDereferenced` is `false`, the server couldn't fetch its own CID URL �
 - **Demo realm gone** — the `lws-demo` realm from [step 13](#13-verify-the-openid-connect-suite-end-to-end)
   is deleted, along with its test user and its demo client.
 - **Direct Access Grants off** for real clients (it's on in the demo only to make it scriptable).
-- **Audience** — if your LWS/resource server checks `aud`, add a Keycloak **Audience** mapper or use
-  Resource Indicators (RFC 8707) / Token Exchange (RFC 8693, token type
-  `urn:ietf:params:oauth:token-type:id_token`).
+- **Audience and client id** — an LWS client exchanges the ID Token at a storage's authorization server
+  (RFC 8693, token type `urn:ietf:params:oauth:token-type:id_token`). The LWS OAuth Profile RECOMMENDS
+  that the ID Token's `aud` name that server, and an authorization server may require it: add a
+  Keycloak **Audience** mapper or use Resource Indicators (RFC 8707). The profile also makes the access
+  token's `client_id` a URI, so give real clients URI client ids.
 - **Backups** — back up the PostgreSQL database and `/opt/keycloak/conf/`.
 
 ---

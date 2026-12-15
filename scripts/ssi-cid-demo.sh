@@ -212,9 +212,12 @@ printf '%s' "$RESULT" | jq . 2>/dev/null || printf '%s\n' "$RESULT"
 if [ "$(printf '%s' "$RESULT" | json '.valid // false')" = true ]; then
   note "PASS"
   echo "'$CID_URL' is a working self-signed LWS identity."
-  echo "Present this JWT to an LWS server, e.g.:"
-  echo "    curl https://storage.example/ -H \"Authorization: Bearer \$JWT\""
-  echo "The server fetches the document above, selects the key by 'kid', and validates the signature."
+  echo "Exchange this JWT at the authorization server its aud names ($AUDIENCE) for an access token:"
+  echo "    curl <token_endpoint> -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \\"
+  echo "      --data-urlencode resource=<the URL you asked for> --data-urlencode subject_token=\"\$JWT\" \\"
+  echo "      -d subject_token_type=urn:ietf:params:oauth:token-type:jwt"
+  echo "It fetches the document above, selects the key by 'kid', and validates the signature."
+  echo "Then present the access token to the storage. See docs/walkthrough-ssi-cid.md, step 7."
 else
   die "FAIL — the credential did not validate (see errors above)."
 fi

@@ -127,12 +127,14 @@ the JWT `alg` matches the key type, validates the signature, and checks expiry a
 
 ## Present it to an LWS server
 
-```bash
-curl https://storage.example/ -H "Authorization: Bearer $JWT"
-```
+Exchange the JWT at the storage's authorization server for an access token, as step 7 of the
+[self-signed CID walkthrough](walkthrough-ssi-cid.md) does, with `subject_token_type`
+`urn:ietf:params:oauth:token-type:jwt`, and present the access token to the storage. The authorization
+server must be the `https://as.example` the JWT's `aud` names.
 
-Because the key is carried in the identifier, **any** LWS server can verify the credential with no
-prior relationship and no lookups.
+Because the key is carried in the identifier, **any** authorization server that accepts `did:key`
+subjects can verify the credential with no prior relationship and no lookups. One that does can say
+so by listing `"did:key"` in its metadata's `subject_identifier_types_supported`.
 
 ---
 

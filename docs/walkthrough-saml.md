@@ -148,10 +148,13 @@ subject from `<NameID>` (a URI, its `Format` reported as `subjectFormat`) and th
 
 ## 5. Present it to an LWS server
 
-An LWS server does exactly the same: it holds the IdP certificate out-of-band, validates the SAML
-Response's signature, and authenticates the request as the `<NameID>` subject. Per the core protocol
-the credential is presented as a bearer token (`Authorization: Bearer …`) with token type
-`urn:ietf:params:oauth:token-type:saml2`.
+Under the LWS OAuth Profile, the client exchanges the Response at the storage's authorization server for
+an access token (RFC 8693, `subject_token_type` `urn:ietf:params:oauth:token-type:saml2`, and
+`resource` the URL it asked for), and presents the access token to the storage. Step 7 of the
+[OpenID Connect walkthrough](walkthrough-openid.md) shows the exchange. The authorization server does
+exactly what step 4 did: it holds the IdP certificate out-of-band, validates the SAML Response's
+signature, and issues an access token whose `sub` is the `<NameID>` subject and whose `client_id` is
+the `Recipient`.
 
 ---
 
@@ -171,8 +174,8 @@ the credential is presented as a bearer token (`Authorization: Bearer …`) with
   understood, and within their time window; and the audience, in every `<AudienceRestriction>`. A
   `<OneTimeUse>` assertion is reported as `oneTimeUse: true`; do not cache the verdict on one. The verifier does not build an X.509 trust chain or fetch metadata — it
   trusts the certificate you give it, and only checks that the certificate has not expired.
-- **Audience / token exchange.** Restrict the assertion's audience to the target server, and use OAuth
-  2.0 Token Exchange (RFC 8693, token type `urn:ietf:params:oauth:token-type:saml2`) where a broadly
-  scoped assertion must be narrowed.
+- **Audience / token exchange.** Restrict the assertion's audience to the authorization server it is
+  exchanged at (OAuth 2.0 Token Exchange, RFC 8693, token type `urn:ietf:params:oauth:token-type:saml2`):
+  the LWS OAuth Profile's §4.1 RECOMMENDS an audience restriction naming it.
 - **Encrypted assertions / Redirect-binding deflate** are not handled; supply the signed Response as
   XML or base64-encoded XML.
