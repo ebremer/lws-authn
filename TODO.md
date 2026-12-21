@@ -1231,6 +1231,46 @@ is needed.
   `<AudienceRestriction>`, and divergence 11 gives the reason: Profiles §4.1.4.2, "The assertion(s)
   containing a bearer subject confirmation MUST contain an `<AudienceRestriction>`".
 
+- [ ] **R-58 · A user cannot safely set their own CID URL: nothing proves they control it.**
+  `Low` · security · `M` · *verified*
+  `openid/LWSSubMapper.java:180-222` puts the value of the *CID URL user attribute* into `sub` once
+  `problem` (`:240`) and `sharedWithAnotherUser` (`:292`) pass it. The attribute is meant to be written by
+  administrators only (R-30), but `warnIfUserEditable` (`:310`) only warns when the realm's user profile
+  lets users write it. A verifier trusts the subject because the document at that URL names this realm
+  as its `OpenIdProvider`, so any user who can write the attribute can claim any URL whose document does.
+  Nothing ties the value to the person who holds the account.
+  R-30 bounds this. The realm's own URL space is refused, and so is a value another user holds, for both
+  of them. A spelling variant (host case, a trailing slash) is issued but never verifies, because the
+  document's `id` must equal `sub` exactly. What remains when users can write the attribute:
+  - *Claiming first.* A CID URL whose document names this realm, and which no user of the realm holds
+    yet, is anyone's. The first user to enter it receives credentials that verify as its owner.
+  - *Squatting.* Entering someone else's URL before an administrator does makes `sharedWithAnotherUser`
+    refuse it for both. The owner falls back to the hosted CID URL until an administrator removes the
+    squatter's value.
+
+  So the only safe deployment today is the documented one: the user tells an administrator their CID URL
+  and the administrator enters it. Neither LWS suite says how an OpenID Provider should establish that a
+  user controls an external subject. CID 1.0 §2.1.1 (a note) points the same way for credential issuers:
+  "it is preferred that an issuer of a verifiable credential require that a subject demonstrate proof of
+  control over their identifier before issuing a credential with that identifier as subject".
+  **Do:** use a user-entered CID URL only after a proof of control, checked when the value is saved.
+  - Run it as a Keycloak required action, or an account-console flow, that issues a one-time,
+    short-lived challenge bound to the user and the URL.
+  - Accept one of two proofs. Either the document at the URL carries the challenge (where in the
+    document is to be decided), or the user signs the challenge with a key the document lists under
+    `authentication`, selected as the self-signed CID verifier selects one (CID 1.0 §3.3).
+  - Fetch through `OutboundHttp.dereference` (SSRF guard, redirects, the size cap), and require
+    `id == URL` and an `OpenIdProvider` service naming this realm, as the verifier does.
+  - Record the proven URL, and when it was proven, in an attribute only administrators can write, and
+    have the mapper read that one. A value an administrator enters stays trusted as it is, and the
+    uniqueness rule still applies.
+  - A proof holds only for the moment it was made. Decide whether to prove again periodically, or when
+    the document changes, since a URL can change hands.
+
+  Negative tests: an unproven value is not used. A proof for one URL does not carry to another, and a
+  challenge issued to another user, or past its lifetime, is refused. Document it in `suites.md`,
+  `configuration.md` and the walkthrough's *Bring your own CID URL* section.
+
 ---
 
 ## P3 — Tests, build, CI, packaging and documentation
