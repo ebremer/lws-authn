@@ -676,6 +676,10 @@ Connect walkthrough shows each step, with the `realm` check the profile added on
 Presenting the credential itself works only with a server that offers it as an extra mechanism, as
 `lws-server` does.
 
+The OpenID Connect walkthrough's Turtle now shows the controlled identifier document as it is served.
+The document has named its `OpenIdProvider` service `{CID URL}#openid-provider` since 3 September
+2026, but the walkthrough still showed the service as a blank node.
+
 ---
 
 ## [0.2.0] — 2026-09-03

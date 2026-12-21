@@ -151,15 +151,20 @@ curl -s -H 'Accept: text/turtle' "$SUB"
 ```
 
 ```turtle
+<http://localhost:8080/realms/lws-demo/lws/cid/2b8a…e1#openid-provider>
+        a       <https://www.w3.org/ns/lws#OpenIdProvider>;
+        <https://www.w3.org/ns/did#serviceEndpoint>
+                <http://localhost:8080/realms/lws-demo> .
+
 <http://localhost:8080/realms/lws-demo/lws/cid/2b8a…e1>
         <https://www.w3.org/ns/did#service>
-                [ a       <https://www.w3.org/ns/lws#OpenIdProvider> ;
-                  <https://www.w3.org/ns/did#serviceEndpoint>
-                          <http://localhost:8080/realms/lws-demo> ] .
+                <http://localhost:8080/realms/lws-demo/lws/cid/2b8a…e1#openid-provider> .
 ```
 
 Ask for `application/ld+json`, `application/n-triples`, or `application/rdf+xml` to get other
-syntaxes. The document says: *the OpenID Provider for this subject is this Keycloak issuer.*
+syntaxes. The document says: *the OpenID Provider for this subject is this Keycloak issuer.* The
+service has an identifier of its own, the CID URL with `#openid-provider`, so it is a second subject
+in the Turtle rather than a nested blank node.
 
 ### 6. Verify the credential
 
