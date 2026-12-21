@@ -678,7 +678,9 @@ Presenting the credential itself works only with a server that offers it as an e
 
 The OpenID Connect walkthrough's Turtle now shows the controlled identifier document as it is served.
 The document has named its `OpenIdProvider` service `{CID URL}#openid-provider` since 3 September
-2026, but the walkthrough still showed the service as a blank node.
+2026, but the walkthrough still showed the service as a blank node. Its example of a CID URL you host
+yourself is `https://you.example/profile` instead of `…/profile#me`, and the walkthrough now says to
+leave out the fragment. CID 1.0 §2.1.1 requires a document's `id` to be the URL it is fetched from.
 
 ---
 

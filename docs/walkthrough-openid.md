@@ -242,13 +242,15 @@ mechanisms like this one; a server that implements only the profile does not.
 If you already own a CID URL (e.g. on your own storage), point `sub` at it:
 
 1. Set a user attribute — say `lws_cid` — to your CID URL (Users → alice → Attributes), or run
-   the script with `CID_ATTRIBUTE=lws_cid` after setting the attribute.
+   the script with `CID_ATTRIBUTE=lws_cid` after setting the attribute. Give the URL no `#fragment`.
+   CID 1.0 §2.1.1 requires a document's `id` to be the URL it is fetched from, and a client never
+   sends the fragment, so a WebID-style `…/profile#me` fetches `…/profile`.
 2. In the **LWS CID URL Subject** mapper, set *CID URL user attribute* = `lws_cid`.
 3. **Host the controlled identifier document yourself**, naming this Keycloak as your OpenID Provider.
    Keycloak only serves documents for Keycloak-hosted CID URLs. The minimum your document must contain:
 
    ```turtle
-   <https://you.example/profile#me>
+   <https://you.example/profile>
        <https://www.w3.org/ns/did#service> [
            a <https://www.w3.org/ns/lws#OpenIdProvider> ;
            <https://www.w3.org/ns/did#serviceEndpoint> <https://kc.example/realms/lws-demo>
@@ -260,7 +262,7 @@ If you already own a CID URL (e.g. on your own storage), point `sub` at it:
    ```json
    {
      "@context": ["https://www.w3.org/ns/cid/v1"],
-     "id": "https://you.example/profile#me",
+     "id": "https://you.example/profile",
      "service": [{
        "type": "https://www.w3.org/ns/lws#OpenIdProvider",
        "serviceEndpoint": "https://kc.example/realms/lws-demo"
