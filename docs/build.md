@@ -94,7 +94,7 @@ build picks one of two strategies deliberately, because the wrong one is a runti
 | Situation | Treatment | Examples |
 |---|---|---|
 | An interface or facade whose Keycloak copy satisfies Jena | `provided` — use the server's, bundle nothing | `slf4j-api`, `jcl-over-slf4j`, `jakarta.json`, `jspecify`, `error_prone_annotations` |
-| A library carrying behaviour Jena depends on | bundle the version Jena declares and **relocate** it | `commons-codec` 1.22.0, `titanium-json-ld` 1.7.0, `commons-collections4` 4.5.0, `caffeine` 3.2.4, `gson` 2.14.0, `commons-io` 2.22.0, `commons-lang3` 3.20.0 |
+| A library carrying behaviour Jena depends on | bundle the version Jena declares and **relocate** it | `commons-codec` 1.23.0, `titanium-json-ld` 1.7.0, `commons-collections4` 4.6.0, `caffeine` 3.3.1, `gson` 2.15.0, `commons-io` 2.22.0, `commons-lang3` 3.22.0 |
 
 Bundling an unrelocated second copy of a library the server already has puts two implementations of one
 package on the classpath; marking one `provided` when the server's copy is older silently downgrades
