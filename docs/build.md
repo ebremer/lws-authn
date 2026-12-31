@@ -65,7 +65,7 @@ For a real server, follow the [install guide](INSTALL.md).
 
 ## Build
 
-Requires JDK 21+. Maven 3.9 or later works; `./mvnw` (`mvnw.cmd` on Windows) fetches the Maven 3.9.16
+Requires JDK 21+. Maven 3.9 or later works; `./mvnw` (`mvnw.cmd` on Windows) fetches the Maven 3.10.3
 this tree is built with, and checks its SHA-256, which is what CI uses. (The build compiles to Java 21
 bytecode so the provider loads in Keycloak's runtime; a newer build JDK such as 25 is fine.)
 
