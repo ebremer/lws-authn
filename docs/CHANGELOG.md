@@ -535,6 +535,10 @@ each may reject a document that used to verify. Check your issuers' documents be
   saved with a mapper is ignored — and *Add to ID token and userinfo* sets both, because OIDC Core
   §5.3.2 requires userinfo's `sub` to match the ID Token's exactly: with the ID Token on and userinfo
   off, a client checking that saw two different subjects.
+- **Apache Jena 6.4.0** (was 6.2.0; R-59), with the libraries bundled beside it at the versions it
+  declares: commons-codec 1.23.0, commons-collections4 4.6.0, Caffeine 3.3.1, Gson 2.15.0, commons-lang3
+  3.22.0, libthrift 0.25.0 and RoaringBitmap 1.6.30. No verifier or document changes. The build uses Maven
+  3.10.3, and its plugins, test libraries and GitHub Actions are current.
 - **Built and tested against Keycloak 26.8.4** (W-11), released 21 December 2026; it was 26.8.2. **Run the
   provider on 26.8.4 or a later 26.8 release**: 26.8.3 and 26.8.4 are patch releases of the same minor,
   whose notes list 55 security fixes, among them pending required actions such as OTP enrolment bypassed

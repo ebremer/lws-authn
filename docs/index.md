@@ -23,7 +23,7 @@ three of its suites:
   SAML 2.0 `<Response>` whose `<NameID>` is the subject; trust in the IdP is established **out of band**.
 
 The OpenID and self-signed-CID suites dereference the subject's
-[Controlled Identifier Document](https://www.w3.org/TR/cid-1.0/) and use **Apache Jena 6.2.0** for RDF;
+[Controlled Identifier Document](https://www.w3.org/TR/cid-1.0/) and use **Apache Jena 6.4.0** for RDF;
 a `did:key` resolves locally with pure JDK crypto and a `did:web` is fetched over HTTPS; SAML uses
 Keycloak's SAML library for XML signature validation.
 

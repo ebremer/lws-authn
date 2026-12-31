@@ -1645,6 +1645,21 @@ is needed.
   exchange or point to it, with their token types, and the three demo scripts print it. INSTALL's
   production checklist says the same of the audience and the client id. No code change.
 
+- [x] **R-59 · Dependency updates, 31 December 2026.** `Low` · build · `S`
+  **Done** on branch `dependencies-2026-12-31`. Jena 6.2.0 → 6.4.0, and with it, at the versions it
+  declares, commons-codec 1.23.0 (level with Jena again, no longer a patch ahead), commons-collections4
+  4.6.0, Caffeine 3.3.1, Gson 2.15.0, commons-lang3 3.22.0, and, through Jena, libthrift 0.25.0 and
+  RoaringBitmap 1.6.30; Titanium 1.7.0, commons-io 2.22.0 and commons-compress 1.28.0 are still Jena's
+  versions. The POM's table: the 26.8.4 server is now behind Jena on collections4, Caffeine, Gson and lang3
+  as well as Titanium. Build and test only: Maven 3.10.3 with wrapper 3.4.0, Enforcer 3.8.0 and
+  extra-enforcer-rules 1.15.0, Surefire and Failsafe 3.7.0, JUnit 5.14.5, testcontainers-keycloak 4.4.1,
+  bcpkix 1.87, and the GitHub Actions; with these alone the JAR stayed byte for byte the same. Not taken
+  from Dependabot's group: protobuf-java 4.37.1, which is `provided` and stays at the server's 4.35.0.
+  Left: slf4j and jspecify (the server's), Titanium 2 (Jena declares 1.7.0), JUnit 6 (P4-4).
+  `mvnw clean verify -Dlws.authn.requireDocker=true` is green: 435 unit tests, 34 in `LwsAuthIT` against the
+  26.8.4 container, 5 on the JAR; OSV lists nothing against the 20 bundled libraries. The JAR changes, so
+  the servers get Jena 6.4.0 when it is deployed.
+
 ---
 
 ## Watch — upstream and blocked
