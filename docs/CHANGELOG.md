@@ -535,6 +535,14 @@ each may reject a document that used to verify. Check your issuers' documents be
   saved with a mapper is ignored — and *Add to ID token and userinfo* sets both, because OIDC Core
   §5.3.2 requires userinfo's `sub` to match the ID Token's exactly: with the ID Token on and userinfo
   off, a client checking that saw two different subjects.
+- **Built and tested against Keycloak 26.8.4** (W-11), released 21 December 2026; it was 26.8.2. **Run the
+  provider on 26.8.4 or a later 26.8 release**: 26.8.3 and 26.8.4 are patch releases of the same minor,
+  whose notes list 55 security fixes, among them pending required actions such as OTP enrolment bypassed
+  through the consent endpoint (CVE-2026-133221), a client's mandatory PKCE not applied to some
+  authorization codes (CVE-2026-125652), a redirect URI domain allowlist bypass (CVE-2026-118425), and
+  tokens issued after a user is disabled (CVE-2026-133220). The provider compiles against 26.8.4
+  unchanged. Of the libraries it relocates, the server moved only commons-codec, to 1.23.0; the provider
+  still bundles its own 1.22.1. The `Dockerfile` pins the 26.8.4 image by digest (`sha256:d6fa62cd…`).
 - **Built and tested against Keycloak 26.8.2** (W-9), released 5 November 2026; it was 26.8.0. **Run the
   provider on 26.8.2 or a later 26.8 release**: 26.8.1 and 26.8.2 are patch releases of the same minor,
   together more than fifty security fixes, among them SAML 1.1 parser loops that exhaust the server

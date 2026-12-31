@@ -1702,6 +1702,20 @@ is needed.
   #323's *Metadata* section and #325, which also rewrote the OAuth profile's authorization flow (W-10).
   No authentication requirement changed, and the walkthroughs follow the flow (R-57). Next trigger as
   before, or a Working Draft of the OAuth profile.
+- [x] **W-11 · Keycloak 26.8.4** (21 December 2026; 26.8.3 on 15 December). Patch releases of 26.8 whose
+  notes list 55 security fixes between them (required actions and OTP enrolment bypassed, PKCE and `acr`
+  requirements not applied, UMA tokens for disabled users, a redirect URI allowlist bypass among them).
+  **Done 31 December 2026** on branch `keycloak-26.8.4`. `keycloak.version` 26.8.4, the `Dockerfile`
+  (`quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cd…`, the index Quay also tags `26.8.4-2`) and
+  `LwsAuthIT`'s fallback with it. Libraries, by listing `lib/lib/main` of both server distributions: of
+  those the provider relocates, only commons-codec changed, 1.22.1 → 1.23.0. The provider keeps its own
+  relocated 1.22.1, a patch ahead of what Jena 6.2.0 declares, so the POM's table and comments changed and
+  the bundled version did not. Titanium 1.3.3, Caffeine 3.2.4, commons-collections4 4.5.0, Gson 2.14.0,
+  commons-io 2.22.0, commons-lang3 3.20.0, slf4j-api 2.0.18, jboss-logging 3.6.3 and Bouncy Castle 1.86
+  are as they were. Docs say "26.8.4 or a later 26.8 release". `mvn clean verify
+  -Dlws.authn.requireDocker=true` (Windows Maven, Docker Desktop) is green: 435 unit tests, 34 in
+  `LwsAuthIT` against the 26.8.4 container, 5 on the JAR. The JAR is byte for byte the one built against
+  26.8.2, so a deployed provider does not need replacing.
 - [x] **W-9 · Keycloak 26.8.2** (5 November 2026; 26.8.1 on 13 October). Patch releases of 26.8 with,
   between them, more than fifty security fixes (SAML 1.1 parser denial of service, a SAML redirect-binding
   signature bypass, token-exchange expiry and mTLS binding, DCR claim forgery among them).
